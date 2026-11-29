@@ -7,17 +7,18 @@ shutter button and the slider interface would drift, and the print you get in
 the field would stop matching the one you dialled in at the desk. There is
 exactly one tone_lut() and one develop().
 
-The recipe is /opt/dm01/look.json. Reload it with load(); nothing here caches
+The recipe is look.json beside this file. Reload it with load(); nothing here caches
 it across calls except the vignette mask, which is keyed on its own parameters.
 """
 
 import json
 import os
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageChops, ImageFilter
 
-RECIPE = "/opt/dm01/look.json"
+RECIPE = str(Path(__file__).with_name("look.json"))
 
 LOOK = {
     "mono": 1,         # 0/1
@@ -161,8 +162,16 @@ def develop(img):
 def develop_file(src, dst, quality=92):
     """Develop a negative to a print and get it onto the card. The fsync is not
     optional here: FAT32 has no journal and this rig loses power at will."""
-    develop(Image.open(src)).save(dst, quality=quality)
+    img = Image.open(src)
+    develop(img).save(dst, quality=quality, exif=img.info.get("exif", b""))
     fd = os.open(dst, os.O_RDONLY)
     os.fsync(fd)
     os.close(fd)
     return dst
+
+
+if __name__ == "__main__":
+    # capture.py runs each print as its own low-priority process:
+    #   python3 dmlook.py NEGATIVE PRINT
+    import sys
+    develop_file(sys.argv[1], sys.argv[2])

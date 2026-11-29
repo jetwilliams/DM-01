@@ -1,0 +1,85 @@
+# Changelog
+
+Each entry is written to be pasted as the commit message: the first line is the subject.
+
+---
+
+## V2.0 — 29 Nov 2026
+
+```
+DM-01 v2.0: fast preview, develop on charge, no missed presses, DM_ numbering, rename to dm01
+
+Same V1 hardware. Owner's rule: speed over everything. The locked look is
+unchanged (look.json identical; dmlook only renamed and loads look.json
+from beside itself).
+
+Preview
+- Removed the 0.2 s sleep that capped the panel, replaced with frame pacing.
+- Preview drawn in numpy (grey->RGB565 lookup, one-off index map, np.rot90)
+  instead of PIL resize/convert/paste on every frame. OSD text is cached
+  and only redrawn when it changes.
+- SPI was already at max speed with a single write; left as is.
+  Before: ~3 fps, and 1 fps for ~10 s after every frame (the develop).
+  After: 7.6 fps (dim indoor light), and no slowdown after a frame.
+  Building the frame: 14.6 ms -> ~7 ms. SPI push 12 ms. Sharpness 1.8 ms,
+  now every 2nd frame. The ceiling is the sensor: at 12 MP it gives a frame
+  every ~100 ms, so ~10 fps max without adding shutter lag.
+
+Shutter
+- V1 ran the whole capture (~450 ms of JPEG save + fsync) on the button's
+  poll thread, so presses during that window were never seen. A press now
+  only counts itself; a shutter thread takes every frame. LED is yellow
+  while presses are waiting, green when ready.
+  Before: presses during a capture lost. After: 5 fast presses -> 5 frames,
+  0.5-0.7 s apart.
+- New shutter sound: a real CC0 recording (E-real-shutter.wav), trimmed to
+  the first click: 112 ms of silent lead-in and the second, later sound
+  removed. 231 ms, 48 kHz stereo, not sped up.
+
+Develop on charge
+- The camera no longer develops after each shot. Developing took ~10 s and
+  most of the free RAM per frame, and slowed the preview to 1 fps after
+  every shot, which felt like heavy lag. Out shooting, the camera now only
+  captures.
+- Plug it in to charge and the screen becomes the darkroom: DEVELOPING,
+  the count (5 / 12), one progress bar and the time left, then DEVELOPED.
+  Each print is made by the same dmlook and look.json, in a niced child
+  process, written under a temp name and renamed, so a print on the card
+  is always complete. Unplugging stops it; the rest wait for next charge.
+  A press while it's developing brings the preview back for 30 s.
+  Measured on the camera: 4 frames developed on charge, 10-11.5 s each.
+- The status line shows DEV n: frames still waiting for their print.
+
+Files
+- Prints are DM_NNNN.jpg, continuing from V1's 338 frames (first is
+  DM_0339). Counter kept on the card in DM01_COUNTER.txt; at start the
+  count also picks up past the highest DM_ file on the card, so a lost
+  counter can never cause an overwrite. Dates were wrong in the street
+  (no RTC), so a counter replaces the date; capture time goes in EXIF.
+- The shutter writes the ungraded negative straight to the card as
+  FLAT/DM_NNNN_FLAT.jpg (fsynced). It is the dataset copy and the source
+  of the print, so the framing matches pixel for pixel.
+
+Screen
+- Boot: black with the white JW mark centred, from the moment the panel
+  comes up until the preview is live. Replaces the JETCAM text.
+- Focus aid: thin white bar in the top border, full width = at peak
+  sharpness (62 of 297 V1 rejects were focus).
+- Black and white only. The name on screen is DM-01.
+
+24 Nov freeze
+- Not confirmed: the journal had already rotated those days out (50 MB cap).
+  The card shows 3 frames at 07:06-07:07, one print damaged mid-write
+  (power pulled), then a 47-minute gap. Suspects: memory (one develop
+  pushes ~80 MB into swap and free RAM falls to ~50 MB) and V1's blocked
+  button thread. The journal now keeps 200 MB so the next one leaves a trace.
+
+Rename
+- jetcam -> dm01 everywhere: dm01.service, dm01-audio.service,
+  dmstream.service, /opt/dm01, hostname dm01.local, user dm01, modules
+  dmlook / dmfocus / dmwhisplay / dmstream / dmlcd / dmview, scratch
+  /var/tmp/dm01, scripts. Camera migrated one step at a time with a
+  boot check after each.
+- scripts/deploy.sh now runs from anywhere (it cd'd into scripts/ and
+  couldn't find camera/) and copies the boot mark.
+```

@@ -1,5 +1,5 @@
 [Unit]
-Description=DM-01 — shutter button
+Description=DM-01 — camera
 Documentation=file:/opt/dm01/README.md
 
 # The camera has one owner. dmstream grabs the sensor at boot and Picamera2()

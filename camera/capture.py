@@ -15,8 +15,10 @@ photographs — it's knowing what the sensor actually did.
 """
 
 import os
-import queue
+import re
+import shutil
 import signal
+import subprocess
 import sys
 import threading
 import time
@@ -53,17 +55,17 @@ focus = {"score": 0.0, "peak": 0.0, "bright": 0.0, "found": False}
 # panel has exactly one writer and the shutter never blocks on a slow bus.
 notice = {"text": "", "until": 0.0}
 
-# Set by the developer while a print is being made. Develop is ~7 s of numpy
-# and PIL on a 512 MB board, and the preview's PIL work shares the GIL with
-# it, so the preview drops to 1 Hz rather than competing.
-developing = threading.Event()
+# Prints are made on charge, not after each shot (see the darkroom section).
+# Each one runs as its own niced process: python3 dmlook.py NEGATIVE PRINT.
+DEVELOP_CMD = ["nice", "-n", "10", sys.executable,
+               str(Path(__file__).with_name("dmlook.py"))]
 
 
 def say(text, seconds=1.5):
     notice.update(text=text[:16], until=time.monotonic() + seconds)
 
 
-VERSION = "V1.0"
+VERSION = "V2.0"
 
 
 def open_display():
@@ -103,6 +105,16 @@ def open_display():
         return None
 
 
+# Preview pacing. At full 12MP the sensor delivers a frame every ~100 ms, so
+# capture_array() itself sets the rate (~10 fps); the budget only stops the
+# loop spinning if frames ever arrive faster.
+FRAME_BUDGET = 0.05
+
+# Sharpness every Nth preview frame (~5 Hz). The bar doesn't need more, and
+# it leaves the CPU to the shutter and the developer.
+FOCUS_EVERY = 2
+
+
 def focus_loop(cam, screen):
     """Runs for the life of the rig. Deliberately not gated on a mode or a
     button — a focus reading you have to switch on is one you won't have at the
@@ -113,54 +125,64 @@ def focus_loop(cam, screen):
     h, w = FOCUS_LORES[1], FOCUS_LORES[0]
     cur = peak = prev = 0.0
     last = time.monotonic()
-    drawn = 0.0
+    n = 0
+    status_at, status = 0.0, ""
     wants_frame = getattr(screen, "wants_frame", False)
     while True:
+        start = time.monotonic()
         try:
+            if screen is not None and darkroom_showing():
+                # On charge with frames to develop: the darkroom screen, ~4 Hz,
+                # and no preview frames, so the developer gets the CPU.
+                if dark["active"]:
+                    screen.darkroom(*darkroom_progress())
+                else:
+                    screen.darkroom(dark["done"], dark["done"], 0, 0, finished=True)
+                time.sleep(0.25)
+                continue
             arr = cam.capture_array("lores")
-            raw, bright = dmfocus.sharpness(arr, h, w)
             now = time.monotonic()
-            dt, last = now - last, now
+            if n % FOCUS_EVERY == 0:
+                raw, bright = dmfocus.sharpness(arr, h, w)
+                dt, last = now - last, now
+                cur = raw if cur == 0 else cur + dmfocus.SMOOTH * (raw - cur)
+                peak = max(peak * (1 - dmfocus.PEAK_DECAY * dt), cur)
+                found = focus["found"]
+                if not found and peak > dmfocus.FLOOR and cur < dmfocus.FOUND_DROP * peak:
+                    found = True
+                focus.update(score=dmfocus.score(cur), peak=dmfocus.score(peak),
+                             bright=bright, found=found)
+            n += 1
 
-            cur = raw if cur == 0 else cur + dmfocus.SMOOTH * (raw - cur)
-            peak = max(peak * (1 - dmfocus.PEAK_DECAY * dt), cur)
-            found = focus["found"]
-            if not found and peak > dmfocus.FLOOR and cur < dmfocus.FOUND_DROP * peak:
-                found = True
-
-            focus.update(score=dmfocus.score(cur), peak=dmfocus.score(peak),
-                         bright=bright, found=found)
-
-            if screen is not None and developing.is_set() and now - drawn < 1.0:
-                pass                # 1 Hz while a print is being made
-            elif screen is not None:
-                drawn = now
-                if wants_frame:
-                    q = develop_q.qsize() + (1 if developing.is_set() else 0)
+            if screen is not None:
+                if wants_frame and now - status_at > 1.0:
+                    status_at = now
+                    q = dark["pending"]
                     bat = screen.battery_text() if hasattr(screen, "battery_text") else ""
-                    screen.status_line = (
-                        f"[{frames_left()}]" + (f"  {bat}" if bat else "")
-                        + (f"  DEV {q}" if q else ""))
+                    status = (f"[{frames_left()}]" + (f"  {bat}" if bat else "")
+                              + (f"  DEV {q}" if q else ""))
+                    screen.status_line = status
                 if now < notice["until"]:
-                    # SHOT, and the panics. A notice owns the whole panel for
-                    # its two seconds rather than sharing a line with the
-                    # reading — the shutter confirmation is the one thing here
-                    # you look up to check, and it has to survive being
-                    # glanced at. The LED's 20ms blip cannot.
+                    # The shutter blackout, and the panics. A notice owns the
+                    # whole panel for its moment rather than sharing a line
+                    # with the picture.
                     screen.message(notice["text"])
                 else:
-                    # Raw cur and peak, not scored — Screen.draw scales them
-                    # itself, and passing scored values would square the /26.
-                    kw = {"y": arr} if wants_frame else {}
-                    screen.draw(cur=cur, peak=peak, bright=bright,
-                                rising=cur > prev, found=found, **kw)
+                    kw = {"y": arr[:h, :w]} if wants_frame else {}
+                    screen.draw(cur=cur, peak=peak, bright=focus["bright"],
+                                rising=cur > prev, found=focus["found"], **kw)
             prev = cur
-        except Exception:
+        except Exception as e:
             # A dropped preview frame, or a panel that has come unplugged, must
             # never touch the shutter. This thread is an instrument; the camera
-            # keeps working without it.
-            pass
-        time.sleep(0.2)
+            # keeps working without it. Logged at most every 10 s.
+            if time.monotonic() - focus.get("err_at", 0) > 10:
+                focus["err_at"] = time.monotonic()
+                print(f"  preview error: {type(e).__name__}: {e}")
+            time.sleep(0.1)
+        left = FRAME_BUDGET - (time.monotonic() - start)
+        if left > 0:
+            time.sleep(left)
 
 # --- wiring ----------------------------------------------------------------
 
@@ -175,17 +197,15 @@ def focus_loop(cam, screen):
 # the card reads as an ordinary camera card on any machine.
 PHOTOS = Path("/photos")
 
-# The card holds finished black-and-white prints and nothing else — pull it into
-# any machine and it reads as a folder of photographs. Negatives are not kept:
-# the look is the camera, the way a loaded film stock is, and a frame carries
-# whatever recipe was in the camera when it was taken. Changing the recipe later
-# does not re-grade old work, because the original is gone. That is the deal.
-#
-# The raw frame still touches disk before development, on the journalled ext4
-# root where Mac and Windows can't see it, and is deleted as soon as the print
-# is written. Developing straight from memory would be simpler and would open a
-# ~7s window per shot in which the photograph exists nowhere — which is the one
-# failure this whole rig is built to avoid.
+# Since V2 the shutter writes the ungraded negative straight to the card as
+# FLAT/DM_NNNN_FLAT.jpg, and the black-and-white print DM_NNNN.jpg is made
+# later, on charge (owner, 29 Nov: shoot now, develop at home). The negative is
+# also the dataset copy, so framing matches the print pixel for pixel. The look
+# is still the camera's: prints are made by the same dmlook and look.json.
+FLAT = PHOTOS / "FLAT"
+
+# V2.0's scratch folder. Only read at start, to move any leftover negatives
+# into FLAT/ so they get developed like any other.
 SCRATCH = Path("/var/tmp/dm01")
 
 # Panic below this. ~40 frames of headroom at §6's 4–8MB per frame, which is
@@ -251,76 +271,255 @@ def free_mb(path):
     return st.f_bavail * st.f_frsize / 1e6
 
 
-# Average finished print on the card, 23 Nov: 229 MB over 87 files. A guess at
-# frames remaining, not a promise — busy scenes grain bigger.
-PRINT_MB = 3.0
+# Per frame on the card: the negative (~4 MB) plus its print (~3.5 MB), 29 Nov.
+# A guess at frames remaining, not a promise — busy scenes grain bigger.
+PRINT_MB = 7.5
 
 
 def frames_left():
     return max(0, int((free_mb(PHOTOS) - LOW_SPACE_MB) / PRINT_MB))
 
 
-def filename():
-    """§6: timestamp-based, because with no roll boundaries nothing else
-    organises the files. Milliseconds included — two frames inside one second
-    is easy to do, and a name collision silently eats one of them."""
-    return datetime.now().strftime("IMG_%Y%m%d_%H%M%S_%f")[:-3] + ".jpg"
+# --- frame numbers ------------------------------------------------------------
+
+# DM_NNNN, a running count rather than the date: the Pi has no RTC, so until
+# NTP syncs the clock resumes from the last shutdown and dates in the street
+# can be wrong. The capture time still goes into EXIF and the journal.
+#
+# V1 made 338 frames, so V2 starts at 339. The count is kept on the card
+# (COUNTER) so it survives reboots and reflashes, but the files are the truth:
+# at start the next number is one past the highest DM_ anywhere on the card or
+# in scratch, so a lost or stale counter file can never cause an overwrite.
+FIRST_FRAME = 339
+COUNTER = PHOTOS / "DM01_COUNTER.txt"
+_DM = re.compile(r"DM_(\d{4,})")
 
 
-# Development takes ~7s at 4056x3040 and the shutter must not wait for it, so
-# prints are made on a worker. The negative is on the card before this queue is
-# ever touched — if the battery dies mid-development the frame still exists, and
-# the backlog pass at startup finishes the job on the next boot.
-develop_q = queue.Queue()
-
-
-def developer(status):
-    while True:
-        raw = develop_q.get()
-        if raw is None:
-            return
-        developing.set()
+class Counter:
+    def __init__(self):
+        self._lock = threading.Lock()
+        n = FIRST_FRAME - 1
         try:
-            t = time.monotonic()
-            out = PHOTOS / raw.name
-            dmlook.develop_file(str(raw), str(out))
-            raw.unlink(missing_ok=True)      # print is on the card; scratch goes
-            print(f"  developed {out.name}  {(time.monotonic()-t)*1000:.0f}ms  "
-                  f"[{develop_q.qsize()} queued]")
-        except Exception as e:
-            # Leave the scratch file. It is the only copy of this frame, and the
-            # backlog pass will try again on the next start.
-            status.set(led.WRITE_FAIL)
-            print(f"  develop failed for {raw.name}: {e}")
-        finally:
-            developing.clear()
-            develop_q.task_done()
+            n = max(n, int(COUNTER.read_text().strip()))
+        except (OSError, ValueError):
+            pass
+        for folder in (PHOTOS, FLAT, SCRATCH):
+            try:
+                for name in os.listdir(folder):
+                    m = _DM.match(name)
+                    if m:
+                        n = max(n, int(m.group(1)))
+            except OSError:
+                pass
+        self._last = n
+
+    def take(self):
+        with self._lock:
+            n = self._last + 1
+            while any((d / f"DM_{n:04d}{s}").exists() for d, s in
+                      ((PHOTOS, ".jpg"), (FLAT, "_FLAT.jpg"), (SCRATCH, ".jpg"))):
+                n += 1
+            self._last = n
+            return n
+
+    def save(self):
+        """Written by the developer, off the shutter path. tmp + fsync +
+        rename, because FAT has no journal."""
+        tmp = COUNTER.with_suffix(".tmp")
+        with open(tmp, "w") as fh:
+            fh.write(f"{self._last}\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, COUNTER)
 
 
-def backlog():
-    """Frames caught by a power cut between capture and development. Their
-    scratch files survived on the journalled root, so the next boot finishes
-    them rather than losing the shot."""
-    pending = sorted(SCRATCH.glob("IMG_*.jpg"))
-    for raw in pending:
-        develop_q.put(raw)
-    if pending:
-        print(f"  {len(pending)} frame(s) recovered from the last session")
+counter = None
 
 
-# Two shutters now (the Whisplay button and a PiSugar tap), on two different
-# threads. The sensor takes one request at a time, so a second press while a
-# frame is being read is dropped rather than queued: it is the same moment.
-_shutter = threading.Lock()
-
-
-def capture(cam, status, board):
-    if not _shutter.acquire(blocking=False):
-        return
+def fsync_file(path):
+    fd = os.open(path, os.O_RDONLY)
     try:
-        _capture(cam, status, board)
+        os.fsync(fd)
     finally:
-        _shutter.release()
+        os.close(fd)
+
+
+# --- the darkroom ----------------------------------------------------------
+
+# Prints are made while the camera is on charge. Out shooting it only captures,
+# so the preview never slows down after a frame and develop (~10 s and most of
+# the RAM per frame) never competes with the shutter. Plug in at home and the
+# screen turns into the darkroom: a count and a progress bar until every
+# negative has its print. Unplug and it stops; the rest wait for next charge.
+#
+# A press while it's developing brings the preview back for SHOOT_HOLD seconds,
+# so the camera can still be used on the cable.
+PISUGAR = ("127.0.0.1", 8423)
+SHOOT_HOLD = 30.0
+DONE_HOLD = 5.0
+_PRINT = re.compile(r"DM_(\d{4,})\.jpg$")
+_NEG = re.compile(r"DM_(\d{4,})_FLAT\.jpg$")
+
+dark = {"active": False, "pending": 0, "done": 0, "total": 0,
+        "started": 0.0, "avg": 10.0, "finished_at": 0.0}
+last_press = 0.0
+
+
+def on_charge():
+    """Ask pisugar-server whether the cable is in. False on any doubt — the
+    camera must never start a develop it wasn't asked for."""
+    import socket
+    try:
+        with socket.create_connection(PISUGAR, timeout=1.0) as s:
+            s.sendall(b"get battery_power_plugged\n")
+            return b"true" in s.recv(64)
+    except OSError:
+        return False
+
+
+def undeveloped():
+    """Negatives in FLAT/ with no print beside them, oldest first."""
+    try:
+        prints = {m.group(1) for m in map(_PRINT.match, os.listdir(PHOTOS)) if m}
+        negs = sorted((m.group(1), m.group(0))
+                      for m in map(_NEG.match, os.listdir(FLAT)) if m)
+    except OSError:
+        return []
+    return [FLAT / name for n, name in negs if n not in prints]
+
+
+def shooting():
+    return time.monotonic() - last_press < SHOOT_HOLD
+
+
+def darkroom_showing():
+    if shooting():
+        return False
+    return dark["active"] or time.monotonic() - dark["finished_at"] < DONE_HOLD
+
+
+def darkroom_progress():
+    """(done, total, fraction of the frame in hand, seconds left)."""
+    frac = min(0.95, (time.monotonic() - dark["started"]) / dark["avg"])
+    left = (dark["total"] - dark["done"] - frac) * dark["avg"]
+    return dark["done"], dark["total"], frac, max(0.0, left)
+
+
+def develop_one(neg, status):
+    """One print, as a niced child. Written to a temp name and renamed, so a
+    print on the card is always a whole one. Stops if the cable comes out.
+    True = made, False = unplugged, None = this negative failed."""
+    n = _NEG.match(neg.name).group(1)
+    out = PHOTOS / f"DM_{n}.jpg"
+    tmp = PHOTOS / f"DM_{n}_tmp.jpg"
+    dark["started"] = time.monotonic()
+    child = subprocess.Popen(DEVELOP_CMD + [str(neg), str(tmp)],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    checked = time.monotonic()
+    while child.poll() is None:
+        time.sleep(0.25)
+        if time.monotonic() - checked > 2.0:
+            checked = time.monotonic()
+            if not on_charge():
+                child.kill()
+                child.wait()
+                tmp.unlink(missing_ok=True)
+                return False
+    if child.returncode != 0:
+        tmp.unlink(missing_ok=True)
+        err = child.stderr.read().decode(errors="replace").strip().splitlines()
+        status.set(led.WRITE_FAIL)
+        print(f"  develop failed for {neg.name}: {err[-1:] or child.returncode}")
+        return None
+    os.replace(tmp, out)
+    took = time.monotonic() - dark["started"]
+    dark["avg"] += 0.3 * (took - dark["avg"])
+    print(f"  developed {out.name}  {took:.1f}s")
+    return True
+
+
+def darkroom(status):
+    for tmp in PHOTOS.glob("DM_*_tmp.jpg"):      # a develop cut off last time
+        tmp.unlink(missing_ok=True)
+    failed = set()       # a negative that won't develop isn't retried until restart
+    while True:
+        todo = [n for n in undeveloped() if n not in failed]
+        dark["pending"] = len(todo)
+        if todo and not shooting() and on_charge():
+            dark.update(active=True, done=0, total=len(todo))
+            print(f"  on charge: developing {len(todo)} frame(s)")
+            for neg in todo:
+                if shooting():
+                    break
+                ok = develop_one(neg, status)
+                if ok is None:
+                    failed.add(neg)
+                    continue
+                if not ok:
+                    break
+                dark["done"] += 1
+                dark["pending"] -= 1
+            dark["active"] = False
+            if dark["done"] == dark["total"]:
+                dark["finished_at"] = time.monotonic()
+            try:
+                counter.save()
+            except OSError as e:
+                print(f"  counter not saved: {e}")
+        time.sleep(3.0)
+
+
+def recover_scratch():
+    """V2.0 kept negatives in scratch until developed. Move any left there into
+    FLAT/ so the darkroom picks them up. V1 names (IMG_*) get numbers."""
+    try:
+        for old in sorted(SCRATCH.glob("IMG_*.jpg")):
+            old.rename(SCRATCH / f"DM_{counter.take():04d}.jpg")
+        for raw in sorted(SCRATCH.glob("DM_*.jpg")):
+            shutil.move(str(raw), str(FLAT / f"{raw.stem}_FLAT.jpg"))
+            print(f"  recovered {raw.name} from scratch")
+    except OSError as e:
+        print(f"  scratch recovery: {e}")
+
+
+# Two shutters (the Whisplay button and a PiSugar tap). A press only counts
+# itself and wakes the shutter thread, so the button's poll loop is never held
+# up by a capture: V1 ran the whole capture (~450 ms of JPEG save and fsync) on
+# the poll thread, and presses inside that window were never seen. Every press
+# now makes a frame, taken as soon as the sensor is free.
+_presses = 0
+_press_lock = threading.Lock()
+_press_event = threading.Event()
+
+
+def press():
+    global _presses, last_press
+    last_press = time.monotonic()
+    with _press_lock:
+        _presses += 1
+    _press_event.set()
+
+
+def shutter_loop(cam, status, board):
+    global _presses
+    while True:
+        _press_event.wait()
+        while True:
+            with _press_lock:
+                if _presses == 0:
+                    _press_event.clear()
+                    break
+                _presses -= 1
+                more = _presses
+            if more:
+                status.set(led.BUSY)
+            try:
+                _capture(cam, status, board)
+            except Exception as e:
+                status.set(led.WRITE_FAIL)
+                print(f"capture failed: {e}")
+        if status.pattern is led.BUSY:
+            status.set(led.READY)
 
 
 def _capture(cam, status, board):
@@ -329,8 +528,8 @@ def _capture(cam, status, board):
         print("card full — nothing captured")
         return
 
-    path = SCRATCH / filename()
     t = time.monotonic()
+    taken = datetime.now()
 
     try:
         request = cam.capture_request()
@@ -349,8 +548,11 @@ def _capture(cam, status, board):
     # for one blink, the way a mirror or shutter blacks out a real finder.
     say("", 0.15)
 
+    path = FLAT / f"DM_{counter.take():04d}_FLAT.jpg"
+    stamp = taken.strftime("%Y:%m:%d %H:%M:%S")
     try:
-        request.save("main", str(path))
+        request.save("main", str(path), exif_data={
+            "DateTime": stamp, "DateTimeOriginal": stamp})
         meta = request.get_metadata()
     except Exception as e:
         # The frame existed and the LED already said so. §8: the error pulse
@@ -366,10 +568,8 @@ def _capture(cam, status, board):
     # exact failure the loud card-full handling exists to prevent, arriving by a
     # different road. Cost is a few ms per frame.
     try:
-        fd = os.open(path, os.O_RDONLY)
-        os.fsync(fd)
-        os.close(fd)
-        dfd = os.open(SCRATCH, os.O_RDONLY)
+        fsync_file(path)
+        dfd = os.open(FLAT, os.O_RDONLY)
         os.fsync(dfd)
         os.close(dfd)
     except OSError as e:
@@ -377,21 +577,21 @@ def _capture(cam, status, board):
         print(f"flush failed: {e}")
         return
 
-    # Negative is on the card. Only now hand it to the developer — the shutter
-    # is free again immediately, and a queue this frame never reaches is a
-    # print that can still be made later, not a photograph that was lost.
-    develop_q.put(path)
+    # The negative is on the card. Its print is made on the next charge.
+    dark["pending"] += 1
 
     ms = (time.monotonic() - t) * 1000
     kb = path.stat().st_size / 1024
     exp = meta.get("ExposureTime", 0)
     shutter = f"1/{1e6 / exp:.0f}s" if exp else "—"
     print(
-        f"{path.name}  {ms:5.0f}ms  {kb:6.0f}KB  "
+        f"{path.name}  {taken:%Y-%m-%d %H:%M:%S}  {ms:5.0f}ms  {kb:6.0f}KB  "
         f"{shutter:>9}  gain {meta.get('AnalogueGain', 0):5.1f}  "
         f"lux {meta.get('Lux', 0):6.0f}  focus {focus['score']:5.1f}"
     )
-    status.set(led.READY)
+    with _press_lock:
+        waiting = _presses
+    status.set(led.BUSY if waiting else led.READY)
 
 
 # --- rig -------------------------------------------------------------------
@@ -418,23 +618,24 @@ def main():
     status = board.status
     screen = board.screen
     status.set(led.BUSY)
-    screen.message("DM-01", VERSION)
+    screen.boot()
 
     if not os.path.ismount(PHOTOS):
         status.set(led.WRITE_FAIL)
         screen.message("NO CARD", "/photos missing")
         time.sleep(3)                # let the panic be seen before exit
         sys.exit(
-            f"{PHOTOS} is not mounted — the DM-01 partition is missing.\n"
+            f"{PHOTOS} is not mounted — the photo partition is missing.\n"
             "Photos would land on the invisible ext4 root. Check `lsblk` and "
             "`sudo mount -a` before shooting."
         )
 
-    SCRATCH.mkdir(parents=True, exist_ok=True)
+    FLAT.mkdir(exist_ok=True)
+    global counter
+    counter = Counter()
+    recover_scratch()
 
     recipe = dmlook.load()
-    threading.Thread(target=developer, args=(status,), daemon=True).start()
-    backlog()
 
     cam = Picamera2()
     cam.configure(cam.create_still_configuration(
@@ -461,14 +662,17 @@ def main():
     time.sleep(1.0)                  # let exposure settle before frame one
 
     # Started after the settle so the first reading isn't taken off a frame the
-    # ISP is still converging on. Daemon, so it never holds up shutdown — the
-    # develop queue is the only thing worth waiting for on the way out.
+    # ISP is still converging on. Daemon, so it never holds up shutdown.
     threading.Thread(target=focus_loop, args=(cam, screen), daemon=True).start()
 
     # The one claimant of GPIO17: the board's own 5 ms poll, active high.
-    board.on_press(lambda: capture(cam, status, board))
+    threading.Thread(target=shutter_loop, args=(cam, status, board),
+                     daemon=True).start()
+    board.on_press(press)
+    threading.Thread(target=darkroom, args=(status,), daemon=True).start()
 
-    print(f"\n  prints -> {PHOTOS}   (black and white, finished, nothing else)")
+    print(f"\n  negatives -> {FLAT}/  prints -> {PHOTOS}/ on charge  "
+          f"(next DM_{counter._last + 1:04d}, {len(undeveloped())} undeveloped)")
     print(f"  {free_mb(PHOTOS)/1000:.1f}GB free")
     print(f"  look: {'mono' if recipe['mono'] else 'colour'}  "
           f"contrast {recipe['contrast']}  black {recipe['black']}  "
@@ -481,10 +685,8 @@ def main():
     # The second shutter: a single tap on the PiSugar's button. pisugar-server
     # runs `systemctl kill --kill-whom=main --signal=SIGUSR1 dm01` on that
     # event (its config, set 23 Nov), and this fires the same capture() as the
-    # Whisplay button. On a worker thread, so the signal handler returns at
-    # once and the main thread goes straight back to waiting.
-    signal.signal(signal.SIGUSR1, lambda *_: threading.Thread(
-        target=capture, args=(cam, status, board), daemon=True).start())
+    # Whisplay button.
+    signal.signal(signal.SIGUSR1, lambda *_: press())
 
     try:
         while True:
@@ -492,14 +694,8 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        # Let the developer finish what it has. A queued negative is already
-        # safe on the card, but waiting saves a backlog pass on the next boot.
-        if not develop_q.empty():
-            print(f"\nfinishing {develop_q.qsize()} print(s) — ctrl-c again to skip")
-            try:
-                develop_q.join()
-            except KeyboardInterrupt:
-                print("skipped — they'll be developed at next start")
+        # Nothing to wait for: negatives are on the card the moment they're
+        # taken, and an unfinished print is just made again next charge.
         print("\nstopping")
         board.on_press(lambda: None)     # no captures against a closing sensor
         cam.stop()

@@ -2,7 +2,7 @@
 
 A black-and-white street camera. Named after Daido Moriyama.
 
-Point, press, done. Every frame is developed in the camera with its own look and saved as a finished JPEG.
+Point, press, done. Every frame is saved as it's shot, then developed in the camera with its own look when you put it on charge.
 
 ## V1
 

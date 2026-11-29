@@ -50,7 +50,7 @@ OSD_SIZE = 14
 WHITE = (255, 255, 255)
 SHADOW = (0, 0, 0)          # the box behind OSD text
 OSD_PAD = 3
-OSD_BIG = 36                # first line of boot/fault screens (DM-01)
+OSD_BIG = 36                # first line of fault screens (NO CARD)
 
 W, H = 240, 280
 
@@ -287,18 +287,29 @@ class Status:
         self._board.rgb(0, 0, 0)
 
 
+# The preview is drawn in numpy, not PIL: a 256-entry grey->RGB565 table, a
+# nearest-neighbour index map built once, and np.rot90 onto the panel. PIL is
+# only used for the OSD text, and only when the text changes.
+GREY565 = np.array([((v >> 3) << 11) | ((v >> 2) << 5) | (v >> 3)
+                    for v in range(256)], dtype=">u2")
+WHITE565 = np.array(0xFFFF, dtype=">u2")
+TRACK565 = GREY565[60]
+
+# Focus bar: a thin line along the top black border, white fill = live
+# sharpness as a fraction of the recent peak. Full width means you're on it.
+BAR_Y, BAR_H = 6, 3
+
+BOOT_IMAGE = Path(__file__).with_name(
+    "boot-280x240.png" if PANEL in (90, 270) else "boot-240x280.png")
+
+
 class Screen:
     """dmfocus.Screen's job, on the colour LCD. Same message() / draw() /
     close() and a non-None .device, so capture.py treats it the same way.
 
-    Just the picture: the live mono preview from the 320x240 lores stream, as
-    large as fits, with frames left and DEV as an OSD overlay in the bottom-left corner.
-
-    The focus meter (number, bar, SEEK/TURN/SHARP) was dropped from the screen
-    on 23 Nov at the owner's call. It was built for a 128x64 OLED that couldn't show
-    the picture, and now that the screen shows the picture, the picture is the
-    focus check. The figure is still computed and still goes into every
-    frame's journal line.
+    The live mono preview from the 320x240 lores stream, as large as fits,
+    a focus bar in the top border, and frames left / battery / DEV as an OSD
+    in the bottom-left corner.
     """
 
     wants_frame = True      # capture.py passes the lores Y plane to draw()
@@ -310,15 +321,26 @@ class Screen:
         self.osd = ImageFont.truetype(MONO, OSD_SIZE)
         self.big = ImageFont.truetype(MONO, OSD_BIG)
         self.status_line = ""
+        self._osd_key = None
+        self._osd_patch = None
+        self._map = None
+        self._canvas = np.zeros((CH, CW), dtype=">u2")
 
     def battery_text(self):
         bat = getattr(self._board, "battery", None)
         return bat.text() if bat else ""
 
-    def _push(self, img):
+    def _push_array(self, canvas):
+        """canvas is (CH, CW) big-endian RGB565, laid out the way it's held."""
         if PANEL:
-            img = img.rotate(PANEL, expand=True)
-        self._b.draw_image(0, 0, W, H, rgb565(img))
+            canvas = np.rot90(canvas, PANEL // 90)
+        self._b.draw_image(0, 0, W, H, np.ascontiguousarray(canvas).tobytes())
+
+    def _push(self, img):
+        a = np.asarray(img.convert("RGB"), dtype=np.uint16)
+        v = (((a[..., 0] >> 3) << 11) | ((a[..., 1] >> 2) << 5)
+             | (a[..., 2] >> 3)).astype(">u2")
+        self._push_array(v)
 
     def _osd(self, d, xy, text, anchor="la", font=None):
         """White text on a solid black box: classic camera OSD."""
@@ -327,38 +349,110 @@ class Screen:
         d.rectangle((l - OSD_PAD, t - OSD_PAD, r + OSD_PAD, b + OSD_PAD), fill=SHADOW)
         d.text(xy, text, font=font, fill=WHITE, anchor=anchor)
 
-    def message(self, *lines):
-        """Boot and fault screens: plain OSD lines, top-left, on black.
-        message("") is a blank panel, the shutter's viewfinder blackout."""
+    def boot(self):
+        """Black, with the white JW mark centred. Up from the moment the panel
+        is, until the first preview frame replaces it."""
         img = Image.new("RGB", (CW, CH), (0, 0, 0))
-        if lines and lines[0]:
+        try:
+            mark = Image.open(BOOT_IMAGE).convert("RGB")
+            if mark.size != (CW, CH):
+                mark.thumbnail((CW, CH))
+            img.paste(mark, ((CW - mark.width) // 2, (CH - mark.height) // 2))
+        except OSError:
             d = ImageDraw.Draw(img)
-            # First line big (DM-01, NO CARD), the rest small underneath.
-            self._osd(d, (MARGIN, MARGIN + 6), lines[0].upper(), font=self.big)
-            y = MARGIN + 6 + OSD_BIG + 8
-            for line in lines[1:]:
-                self._osd(d, (MARGIN, y), line.upper())
-                y += 18
+            d.text((CW // 2, CH // 2), "DM-01", font=self.osd, fill=WHITE, anchor="mm")
         self._push(img)
 
-    def draw(self, cur=0, peak=0, bright=0, rising=False, found=False, y=None):
-        # The focus arguments are still passed by capture.py and deliberately
-        # unused here (see the class docstring).
+    def message(self, *lines):
+        """Fault screens: plain OSD lines, top-left, on black.
+        message("") is a blank panel, the shutter's viewfinder blackout."""
+        if not (lines and lines[0]):
+            self._canvas[:] = 0
+            self._push_array(self._canvas)
+            return
         img = Image.new("RGB", (CW, CH), (0, 0, 0))
-        if y is not None:
-            p = Image.fromarray(y[:240, :320])
-            if ROTATE:
-                p = p.rotate(ROTATE, expand=True)
-            # Fit inside the area above the strip, keeping 4:3 / 3:4.
-            aw, ah = CW, CH
-            s = min(aw / p.width, ah / p.height)
-            size = (int(p.width * s), int(p.height * s))
-            p = p.resize(size, Image.BILINEAR)
-            img.paste(p.convert("RGB"), ((aw - size[0]) // 2, (ah - size[1]) // 2))
         d = ImageDraw.Draw(img)
-        if self.status_line:
-            self._osd(d, (MARGIN, CH - MARGIN - 6), self.status_line, anchor="ld")
+        self._osd(d, (MARGIN, MARGIN + 6), lines[0].upper(), font=self.big)
+        y = MARGIN + 6 + OSD_BIG + 8
+        for line in lines[1:]:
+            self._osd(d, (MARGIN, y), line.upper())
+            y += 18
         self._push(img)
+
+    def darkroom(self, done, total, frac, left, finished=False):
+        """On charge: DEVELOPING, the count, one bar for the whole batch and
+        the time left. Black and white, centred, nothing else."""
+        img = Image.new("RGB", (CW, CH), (0, 0, 0))
+        d = ImageDraw.Draw(img)
+        cx = CW // 2
+        d.text((cx, CH // 2 - 52), "DEVELOPED" if finished else "DEVELOPING",
+               font=self.osd, fill=WHITE, anchor="mm")
+        count = f"{total}" if finished else f"{min(done + 1, total)} / {total}"
+        d.text((cx, CH // 2 - 8), count, font=self.big, fill=WHITE, anchor="mm")
+        x0, x1, y = MARGIN + 10, CW - MARGIN - 10, CH // 2 + 30
+        d.rectangle((x0, y, x1, y + 5), fill=(60, 60, 60))
+        part = (done + frac) / total if total else 1.0
+        d.rectangle((x0, y, x0 + int((x1 - x0) * part), y + 5), fill=WHITE)
+        mins = int(left // 60)
+        eta = ("ALL DONE" if finished else
+               f"{mins} MIN LEFT" if mins >= 1 else "UNDER A MINUTE")
+        d.text((cx, y + 26), eta, font=self.osd, fill=WHITE, anchor="mm")
+        self._push(img)
+
+    def _build_map(self, h, w):
+        """Row and column indices that fit an h x w frame into the canvas,
+        4:3 kept, centred. Built once."""
+        if ROTATE in (90, 270):
+            h, w = w, h
+        s = min(CW / w, CH / h)
+        fw, fh = int(w * s), int(h * s)
+        rows = (np.arange(fh) * h // fh).astype(np.intp)
+        cols = (np.arange(fw) * w // fw).astype(np.intp)
+        y0, x0 = (CH - fh) // 2, (CW - fw) // 2
+        self._map = (rows, cols, y0, x0, fh, fw)
+
+    def _osd_strip(self, text):
+        """The status line, black box and all, as a cached RGB565 patch,
+        rebuilt only when the text changes."""
+        if text == self._osd_key:
+            return self._osd_patch
+        self._osd_key = text
+        if not text:
+            self._osd_patch = None
+            return None
+        img = Image.new("RGB", (CW, CH), (0, 0, 0))
+        d = ImageDraw.Draw(img)
+        xy = (MARGIN, CH - MARGIN - 6)
+        l, t, r, b = d.textbbox(xy, text, font=self.osd, anchor="ld")
+        box = (l - OSD_PAD, t - OSD_PAD, r + OSD_PAD, b + OSD_PAD)
+        d.text(xy, text, font=self.osd, fill=WHITE, anchor="ld")
+        x0, y0, x1, y1 = (max(0, int(v)) for v in box)
+        a = np.asarray(img, dtype=np.uint16)[y0:y1 + 1, x0:x1 + 1]
+        v = (((a[..., 0] >> 3) << 11) | ((a[..., 1] >> 2) << 5)
+             | (a[..., 2] >> 3)).astype(">u2")
+        self._osd_patch = (y0, x0, v)
+        return self._osd_patch
+
+    def draw(self, cur=0, peak=0, bright=0, rising=False, found=False, y=None):
+        c = self._canvas
+        c[:] = 0
+        if y is not None:
+            if ROTATE:
+                y = np.rot90(y, ROTATE // 90)
+            if self._map is None:
+                self._build_map(*y.shape)
+            rows, cols, y0, x0, fh, fw = self._map
+            c[y0:y0 + fh, x0:x0 + fw] = GREY565[y[rows[:, None], cols[None, :]]]
+        if peak > 0:
+            span = CW - 2 * MARGIN
+            fill = int(span * min(1.0, cur / peak))
+            c[BAR_Y:BAR_Y + BAR_H, MARGIN:MARGIN + span] = TRACK565
+            c[BAR_Y:BAR_Y + BAR_H, MARGIN:MARGIN + fill] = WHITE565
+        patch = self._osd_strip(self.status_line)
+        if patch is not None:
+            py, px, v = patch
+            c[py:py + v.shape[0], px:px + v.shape[1]] = v
+        self._push_array(c)
 
     def close(self):
         # Blank and dark. A panel still showing a reading after the rig has
