@@ -11,7 +11,7 @@ DM-01 v2.0: boot mark
 
 Boot screen is now the white JW mark centred on black, shown from the
 moment the panel comes up until the preview is live. Made from the
-owner's jw-logo-black.png: inverted, cropped to the mark, sized to 30%
+owner's jw-logo-black.png: inverted, cropped to the mark, sized to 20%
 of the panel. boot-280x240.png is used (camera held landscape);
 boot-240x280.png is there for portrait.
 ```
