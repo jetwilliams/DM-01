@@ -4,6 +4,20 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## V2.0 boot mark — 29 Nov 2026
+
+```
+DM-01 v2.0: boot mark
+
+Boot screen is now the white JW mark centred on black, shown from the
+moment the panel comes up until the preview is live. Made from the
+owner's jw-logo-black.png: inverted, cropped to the mark, sized to 62%
+of the panel. boot-280x240.png is used (camera held landscape);
+boot-240x280.png is there for portrait.
+```
+
+---
+
 ## V2.0 — 29 Nov 2026
 
 ```
