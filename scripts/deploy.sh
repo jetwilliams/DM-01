@@ -1,0 +1,24 @@
+#!/bin/bash
+# Push camera/ to /opt/dm01 and restart the rig.
+#
+#   ~/Desktop/dm01/deploy.sh
+#
+# dmfocus.py, dmlcd.py and dmlook.py are root-owned on the Pi, so this
+# stages into /home/dm01 and copies with sudo (passwordless since 23 Nov).
+
+cd "$(dirname "$0")" || exit 1
+
+scp -q camera/capture.py camera/dmfocus.py camera/dmlook.py \
+       camera/led.py camera/look.json \
+       camera/dmwhisplay.py camera/whisplay.py camera/shutter.wav \
+       dm01@dm01.local:/home/dm01/ || exit 1
+
+ssh -t dm01@dm01.local '
+  sudo cp /home/dm01/capture.py /home/dm01/dmfocus.py /home/dm01/dmlook.py \
+          /home/dm01/led.py /home/dm01/look.json \
+          /home/dm01/dmwhisplay.py /home/dm01/whisplay.py /home/dm01/shutter.wav /opt/dm01/
+  sudo systemctl restart dm01
+  sleep 8
+  systemctl is-active dm01
+  journalctl -u dm01 -n 20 --no-pager | tail -10
+'

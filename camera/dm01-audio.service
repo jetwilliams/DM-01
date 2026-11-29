@@ -1,0 +1,19 @@
+[Unit]
+Description=DM-01 — bind the Whisplay audio codec late
+# The WM8960 on the Whisplay misses its first probe at boot ("Failed to issue
+# reset", -EIO, ~10s in) and the sound card never appears. Binding the driver
+# again a few seconds later works every time (measured 23 Nov). This does that
+# before the camera starts, so dmwhisplay.Board finds the card and the
+# shutter clicks. Harmless when the card is already up.
+After=systemd-modules-load.service
+Before=dm01.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for i in 1 2 3 4 5; do grep -q wm8960 /proc/asound/cards && exit 0; echo 1-001a > /sys/bus/i2c/drivers/wm8960/bind 2>/dev/null; sleep 2; done; grep -q wm8960 /proc/asound/cards'
+# Restore the saved mixer (speaker routing + volume) once the card exists.
+ExecStartPost=-/usr/sbin/alsactl restore wm8960soundcard
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

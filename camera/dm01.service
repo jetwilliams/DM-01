@@ -1,0 +1,47 @@
+[Unit]
+Description=DM-01 — shutter button
+Documentation=file:/opt/dm01/README.md
+
+# The camera has one owner. dmstream grabs the sensor at boot and Picamera2()
+# raises IndexError on an empty camera list, so the two can never both run.
+# Conflicts= makes that structural rather than a thing you have to remember:
+# `systemctl start dmstream` stops this automatically, and vice versa.
+Conflicts=dmstream.service
+
+# /photos is FAT32 with `nofail`, so the Pi boots fine when the card's photo
+# partition doesn't mount — and /photos is then an empty directory on the ext4
+# root that no Mac or Windows machine can read. capture.py refuses to start in
+# that case; this makes systemd wait for the real mount first so the refusal is
+# a genuine card fault rather than a race against fstab.
+RequiresMountsFor=/photos
+
+# A missing card makes capture.py exit non-zero every time. Without a limit that
+# is an infinite restart loop flashing WRITE_FAIL forever; three tries then stop
+# leaves a clean `systemctl status` saying what happened.
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=dm01
+Group=dm01
+WorkingDirectory=/opt/dm01
+ExecStart=/usr/bin/python3 /opt/dm01/capture.py
+
+# Per-frame exposure lines are the actual output of Phase 0. Without this
+# python blocks them into 4 KB chunks and the journal shows nothing for
+# hundreds of frames.
+Environment=PYTHONUNBUFFERED=1
+
+# capture.py parks in signal.pause() and unwinds on KeyboardInterrupt. Default
+# SIGTERM would kill it there and skip the finally block, so a queued negative
+# would wait for the next boot's backlog pass. SIGINT raises KeyboardInterrupt
+# and the developer queue drains on the way out.
+KillSignal=SIGINT
+TimeoutStopSec=60
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
