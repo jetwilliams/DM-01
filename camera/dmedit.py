@@ -116,8 +116,10 @@ class Live:
                 subprocess.run(["sudo", "-n", "systemctl", "stop", "dm01"])
                 from picamera2 import Picamera2
                 self.cam = Picamera2()
+                from libcamera import Transform
                 self.cam.configure(self.cam.create_video_configuration(
-                    main={"size": (1014, 760), "format": "RGB888"}))
+                    main={"size": (1014, 760), "format": "RGB888"},
+                    transform=Transform(hflip=1, vflip=1)))   # as capture.py
                 self.cam.start()
             self.seen = time.monotonic()
 
@@ -159,15 +161,25 @@ SLIDERS = [
     ("vignette", "VIGNETTE", 0, 100, 1), ("vigsize", "VIG RADIUS", 30, 100, 1),
     ("bloom", "HALATION", 0, 100, 1), ("diffuse", "DIFFUSION", 0, 100, 1),
 ]
+MIX = [("mix_r", "RED", 0, 200, 1), ("mix_g", "GREEN", 0, 200, 1),
+       ("mix_b", "BLUE", 0, 200, 1)]
+# One-click colour filters, as on black-and-white film. r/g/b weights.
+FILTERS = {"NONE": (30, 59, 11), "YELLOW": (45, 50, 5), "ORANGE": (60, 38, 2),
+           "RED": (90, 10, 0), "GREEN": (20, 75, 5), "BLUE": (15, 30, 55)}
 
 
 def page():
-    rows = "".join(
-        f'<div class="row"><label>{lab}</label>'
-        f'<input type="range" id="{k}" min="{lo}" max="{hi}" step="{st}">'
-        f'<span class="val" id="v_{k}">–</span></div>'
-        for k, lab, lo, hi, st in SLIDERS)
-    keys = json.dumps([k for k, *_ in SLIDERS])
+    def slider_rows(items):
+        return "".join(
+            f'<div class="row"><label>{lab}</label>'
+            f'<input type="range" id="{k}" min="{lo}" max="{hi}" step="{st}">'
+            f'<span class="val" id="v_{k}">–</span></div>'
+            for k, lab, lo, hi, st in items)
+    rows = slider_rows(SLIDERS)
+    mix = slider_rows(MIX)
+    filters = "".join(f'<button class="f" data-f="{n}">{n}</button>' for n in FILTERS)
+    keys = json.dumps([k for k, *_ in SLIDERS + MIX])
+    fjson = json.dumps(FILTERS)
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DM-01 Recipe</title><style>
@@ -203,6 +215,8 @@ def page():
   .save {{ width:100%; margin-top:10px; padding:13px; background:var(--w); color:#000; font-weight:700; border:0; font-size:12px; }}
   .wide {{ width:100%; margin-top:6px; }}
   .presets {{ display:flex; gap:6px; margin-top:6px; }}
+  .filters {{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:6px; }}
+  .filters button {{ padding:5px 4px; font-size:10px; }}
   footer {{ padding:6px 18px; border-top:1px solid var(--e); color:var(--m); font-size:10px;
             letter-spacing:.16em; display:flex; justify-content:space-between; }}
 </style></head><body>
@@ -226,7 +240,10 @@ def page():
     <div class="imgwrap" id="wrap"><img id="img"><span id="busy"></span></div>
   </div>
   <aside>
-    <div class="lab">RECIPE</div>
+    <div class="lab">B&amp;W MIX</div>
+    <div class="filters">{filters}</div>
+    {mix}
+    <div class="lab" style="margin-top:12px">RECIPE</div>
     {rows}
     <button class="save" id="save">SAVE TO CAMERA</button>
     <button class="wide" id="revert">REVERT TO CAMERA RECIPE</button>
@@ -285,6 +302,15 @@ function show(look) {{
   for (const k of KEYS) {{ $(k).value = look[k]; $('v_' + k).textContent = look[k]; }}
 }}
 async function pull() {{ show(await (await fetch('/look')).json()); }}
+const FILTERS = {fjson};
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {{
+  const [r, g, bl] = FILTERS[b.dataset.f];
+  for (const [k, v] of [['mix_r', r], ['mix_g', g], ['mix_b', bl]]) {{
+    $(k).value = v; $('v_' + k).textContent = v; pending[k] = v;
+  }}
+  pump();
+}});
+
 // Live while dragging: one request in flight at a time, always with the
 // latest slider values. While a slider moves, the DEVELOPED view redraws at
 // half size (fast); letting go redraws it sharp.

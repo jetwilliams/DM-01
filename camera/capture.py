@@ -25,6 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from libcamera import Transform
 from picamera2 import Picamera2
 
 import dmfocus
@@ -220,6 +221,12 @@ LOW_SPACE_MB = 250
 # can't derive what a 3:2 crop gives you from frames already cropped to it.
 # The crop lands once that number is known.
 CAPTURE_SIZE = (4056, 3040)
+
+# The sensor sits upside down in the case, so every frame came out upside
+# down. Turned 180 degrees in the sensor itself (no cost): the flat copy, the
+# print and the preview all come out the right way up. dmwhisplay turns its
+# preview back by the same amount so the screen looks exactly as before.
+SENSOR_TURN = Transform(hflip=1, vflip=1)
 
 # §4 and §5 as ISP controls. Every number here is a starting point to verify
 # against real output — §12 is explicit that this is where guesses go
@@ -650,6 +657,7 @@ def main():
         # this feature on a 512MB board — if memory becomes the problem, this
         # is the line to reconsider, not the lores stream.
         buffer_count=2,
+        transform=SENSOR_TURN,
         controls=CONTROLS,
     ))
     cam.start()

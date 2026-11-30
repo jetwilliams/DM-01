@@ -34,6 +34,12 @@ LOOK = {
     "bloom": 30,       # 0–100
     "diffuse": 18,     # 0–100
     "sharpen": 30,     # 0–150
+    # B&W mix: how much each colour channel counts toward grey, like a
+    # colour filter on black-and-white film. 30/59/11 is the plain
+    # conversion every print used before these existed.
+    "mix_r": 30,       # 0–200
+    "mix_g": 59,       # 0–200
+    "mix_b": 11,       # 0–200
 }
 
 
@@ -118,10 +124,20 @@ def _add_grain(img, g):
     return ImageChops.add(ImageChops.subtract(img, dark), light)
 
 
+def to_mono(img):
+    """Colour to grey with the B&W mix, weights normalised so the overall
+    brightness stays put. The default mix is PIL's own conversion, exactly."""
+    r, g, b = (max(0.0, float(LOOK[k])) for k in ("mix_r", "mix_g", "mix_b"))
+    if (r, g, b) == (30, 59, 11) or img.mode == "L":
+        return img.convert("L")
+    s = (r + g + b) or 1.0
+    return img.convert("RGB").convert("L", (r / s, g / s, b / s, 0))
+
+
 def develop(img):
     """Tone first, so grain and vignette sit on the graded image rather than
     being crushed by the curve afterwards."""
-    img = img.convert("L") if LOOK["mono"] else img.convert("RGB")
+    img = to_mono(img) if LOOK["mono"] else img.convert("RGB")
     img = img.point(tone_lut() * (1 if img.mode == "L" else 3))
 
     if LOOK["sharpen"] > 0:
