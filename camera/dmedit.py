@@ -70,6 +70,15 @@ def source(name, full=False):
     return _cache[key]
 
 
+def small(name):
+    """Half the preview size, for redrawing while a slider is moving."""
+    key = (name, "small")
+    if key not in _cache:
+        im = source(name)
+        _cache[key] = im.resize((im.width // 2, im.height // 2), Image.BILINEAR)
+    return _cache[key]
+
+
 def turn(img, rot):
     """Clockwise, in quarter turns. View only: the files are never changed."""
     return img.rotate(-rot, expand=True) if rot in (90, 180, 270) else img
@@ -276,14 +285,32 @@ function show(look) {{
   for (const k of KEYS) {{ $(k).value = look[k]; $('v_' + k).textContent = look[k]; }}
 }}
 async function pull() {{ show(await (await fetch('/look')).json()); }}
+// Live while dragging: one request in flight at a time, always with the
+// latest slider values. While a slider moves, the DEVELOPED view redraws at
+// half size (fast); letting go redraws it sharp.
+let pending = {{}}, busy = false;
+function loadImg(src) {{
+  return new Promise(res => {{ const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }});
+}}
+async function pump() {{
+  if (busy || !Object.keys(pending).length) return;
+  busy = true;
+  const qs = Object.entries(pending).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  pending = {{}};
+  await fetch('/look?' + qs, {{method:'POST'}});
+  if (!live && view === 'dev') {{
+    const i = await loadImg('/dev.jpg?small=1&f=' + encodeURIComponent(frameName()) + '&rot=' + rot + '&t=' + Date.now());
+    if (i) $('img').src = i.src;
+  }}
+  busy = false;
+  if (Object.keys(pending).length) pump();
+  else if (!live && view !== 'raw') render();
+}}
 for (const k of KEYS) {{
   $(k).addEventListener('input', e => {{
     $('v_' + k).textContent = e.target.value;
-    clearTimeout(timer);
-    timer = setTimeout(async () => {{
-      await fetch('/look?' + k + '=' + encodeURIComponent(e.target.value), {{method:'POST'}});
-      if (!live && view !== 'raw') render();
-    }}, 150);
+    pending[k] = e.target.value;
+    pump();
   }});
 }}
 
@@ -369,7 +396,8 @@ class Handler(server.BaseHTTPRequestHandler):
             elif path == "/raw.jpg":
                 self._send(jpeg(turn(source(q.get("f")), rot)), "image/jpeg")
             elif path == "/dev.jpg":
-                self._send(jpeg(turn(developed(source(q.get("f"))), rot)), "image/jpeg")
+                img = small(q.get("f")) if q.get("small") == "1" else source(q.get("f"))
+                self._send(jpeg(turn(developed(img), rot), 80), "image/jpeg")
             elif path == "/crop.jpg":
                 self._send(jpeg(turn(developed(centre(source(q.get("f"), full=True))), rot), 92),
                            "image/jpeg")
