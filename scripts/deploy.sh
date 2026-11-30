@@ -8,6 +8,15 @@
 
 cd "$(dirname "$0")/.." || exit 1
 
+# The recipe editor saves straight to the camera, so the camera's look.json
+# and presets are the newest. Bring them into the repo first, never the other
+# way round, so a deploy can't overwrite an edit. Commit them afterwards.
+scp -q dm01@dm01.local:/opt/dm01/look.json camera/look.json || exit 1
+mkdir -p camera/presets
+scp -q 'dm01@dm01.local:/opt/dm01/presets/*.json' camera/presets/ 2>/dev/null
+git diff --quiet -- camera/look.json camera/presets 2>/dev/null || \
+  echo "  note: the recipe on the camera differs from the last commit — commit camera/look.json"
+
 scp -q camera/capture.py camera/dmfocus.py camera/dmlook.py \
        camera/led.py camera/look.json camera/dmedit.py \
        camera/dmwhisplay.py camera/whisplay.py camera/shutter.wav \

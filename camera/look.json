@@ -1,15 +1,18 @@
 {
   "mono": 1,
-  "contrast": 115,
-  "black": 50,
-  "white": 204,
+  "contrast": 109,
+  "black": 18,
+  "white": 227,
   "gamma": 0.66,
-  "scurve": 0,
-  "grain": 10,
+  "scurve": 51,
+  "grain": 3,
   "grainsize": 2,
-  "vignette": 81,
+  "vignette": 49,
   "vigsize": 64,
   "bloom": 57,
-  "diffuse": 18,
-  "sharpen": 30
+  "diffuse": 26,
+  "sharpen": 18,
+  "mix_r": 30,
+  "mix_g": 59,
+  "mix_b": 11
 }
