@@ -4,6 +4,33 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## V2.1 — 30 Nov 2026
+
+```
+DM-01 v2.1: softer recipe, toward tone study 01
+
+The V1 recipe was too harsh (LOG, 30 Nov). New look.json, the owner's
+edit, aiming at the median photo from tone study 01.
+
+  contrast 140 -> 115, black 43 -> 50, white 194 -> 204,
+  gamma 0.92 -> 0.66, scurve 45 -> 0, grain 12 -> 10, vignette 98 -> 81.
+  Unchanged: grainsize, vigsize, bloom, diffuse, sharpen.
+
+Before/after on DM_0339 (dusk street, developed both ways on the camera),
+tone at 1/5/25/50/75/95/99% of pixels, against the target median photo:
+  V2.0:   0  0  6 60 172 246 255   pure black 19.0%, pure white 2.68%
+  V2.1:   0  0 12 96 170 232 253   pure black 15.7%, pure white 1.03%
+  Target: 9 17 48 96 160 231 249
+Midtone and highlights now sit on the target; the bottom quarter is
+still darker than it (blacks crushed rather than lifted). Night frames
+(DM_0345, DM_0347) brighten slightly but stay mostly black.
+
+Applies to frames developed from now on; prints already on the card
+keep the recipe they were made with.
+```
+
+---
+
 ## V2.0 boot mark — 29 Nov 2026
 
 ```
