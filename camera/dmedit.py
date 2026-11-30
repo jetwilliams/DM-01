@@ -70,6 +70,11 @@ def source(name, full=False):
     return _cache[key]
 
 
+def turn(img, rot):
+    """Clockwise, in quarter turns. View only: the files are never changed."""
+    return img.rotate(-rot, expand=True) if rot in (90, 180, 270) else img
+
+
 def jpeg(img, q=85):
     buf = io.BytesIO()
     img.save(buf, "JPEG", quality=q)
@@ -194,7 +199,7 @@ def page():
 </style></head><body>
 <header>
   <div><span class="mark">DM-01</span><span class="sub">RECIPE</span></div>
-  <button id="live">LIVE: OFF</button>
+  <div><button id="rot">ROTATE &#8635; 0&deg;</button> <button id="live">LIVE: OFF</button></div>
 </header>
 <main>
   <div class="stage">
@@ -225,13 +230,15 @@ def page():
 <script>
 const KEYS = {keys};
 const $ = id => document.getElementById(id);
-let view = 'dev', live = false, timer = null, n = 0;
+let view = 'dev', live = false, timer = null, n = 0, rot = 0;
+try {{ rot = parseInt(localStorage.getItem('rot') || '0') || 0; }} catch (e) {{}}
+function showRot() {{ $('rot').innerHTML = 'ROTATE &#8635; ' + rot + '&deg;'; }}
 
 function say(t) {{ $('status').textContent = t; }}
 function frameName() {{ return $('frame').value; }}
 
 function render() {{
-  const t = ++n, f = encodeURIComponent(frameName()), stamp = Date.now();
+  const t = ++n, f = encodeURIComponent(frameName()), stamp = Date.now() + '&rot=' + rot;
   let src;
   if (live) src = '/live.jpg?raw=' + (view === 'raw' ? 1 : 0) + '&t=' + stamp;
   else if (view === 'split') src = '/split.jpg?f=' + f + '&t=' + stamp;
@@ -251,6 +258,11 @@ async function loadFrames() {{
   if (!list.length) say('NO FRAMES ON THE CARD YET');
 }}
 $('frame').onchange = render;
+$('rot').onclick = () => {{
+  rot = (rot + 90) % 360; showRot();
+  try {{ localStorage.setItem('rot', rot); }} catch (e) {{}}
+  if (!live) render();
+}};
 $('prev').onclick = () => {{ const s = $('frame'); if (s.selectedIndex < s.length - 1) {{ s.selectedIndex++; render(); }} }};
 $('next').onclick = () => {{ const s = $('frame'); if (s.selectedIndex > 0) {{ s.selectedIndex--; render(); }} }};
 
@@ -315,7 +327,7 @@ $('live').onclick = async () => {{
 }};
 addEventListener('pagehide', () => {{ if (live) navigator.sendBeacon('/live/stop'); }});
 
-(async () => {{ await pull(); await loadFrames(); await presets(); render(); }})();
+(async () => {{ showRot(); await pull(); await loadFrames(); await presets(); render(); }})();
 </script></body></html>
 """
 
@@ -344,6 +356,7 @@ class Handler(server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         path, q = self._q()
+        rot = int(q.get("rot", "0")) if q.get("rot", "0").isdigit() else 0
         try:
             if path == "/":
                 self._send(page(), "text/html; charset=utf-8")
@@ -354,25 +367,26 @@ class Handler(server.BaseHTTPRequestHandler):
             elif path == "/presets":
                 self._send(sorted(p.stem for p in PRESETS.glob("*.json")))
             elif path == "/raw.jpg":
-                self._send(jpeg(source(q.get("f"))), "image/jpeg")
+                self._send(jpeg(turn(source(q.get("f")), rot)), "image/jpeg")
             elif path == "/dev.jpg":
-                self._send(jpeg(developed(source(q.get("f")))), "image/jpeg")
+                self._send(jpeg(turn(developed(source(q.get("f"))), rot)), "image/jpeg")
             elif path == "/crop.jpg":
-                self._send(jpeg(developed(centre(source(q.get("f"), full=True))), 92),
+                self._send(jpeg(turn(developed(centre(source(q.get("f"), full=True))), rot), 92),
                            "image/jpeg")
             elif path == "/split.jpg":
                 raw = source(q.get("f"))
-                dev = developed(raw)
+                dev = turn(developed(raw).convert("RGB"), rot)
+                raw = turn(raw, rot)
                 both = Image.new("RGB", (raw.width * 2 + 8, raw.height))
                 both.paste(raw, (0, 0))
-                both.paste(dev.convert("RGB"), (raw.width + 8, 0))
+                both.paste(dev, (raw.width + 8, 0))
                 self._send(jpeg(both), "image/jpeg")
             elif path == "/live.jpg":
                 img = live.frame()
                 if img is None:
                     self._send({"error": "live is off"}, code=409)
                 else:
-                    self._send(jpeg(img if q.get("raw") == "1" else developed(img), 80),
+                    self._send(jpeg(turn(img if q.get("raw") == "1" else developed(img), rot), 80),
                                "image/jpeg")
             else:
                 self.send_error(404)
