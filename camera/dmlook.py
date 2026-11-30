@@ -174,4 +174,5 @@ if __name__ == "__main__":
     # capture.py runs each print as its own low-priority process:
     #   python3 dmlook.py NEGATIVE PRINT
     import sys
+    load()          # the camera's recipe, look.json; without it the defaults above apply
     develop_file(sys.argv[1], sys.argv[2])

@@ -9,7 +9,7 @@
 cd "$(dirname "$0")/.." || exit 1
 
 scp -q camera/capture.py camera/dmfocus.py camera/dmlook.py \
-       camera/led.py camera/look.json \
+       camera/led.py camera/look.json camera/dmedit.py \
        camera/dmwhisplay.py camera/whisplay.py camera/shutter.wav \
        dm01@dm01.local:/home/dm01/ || exit 1
 ls camera/boot-*.png >/dev/null 2>&1 && \
@@ -17,7 +17,7 @@ ls camera/boot-*.png >/dev/null 2>&1 && \
 
 ssh -t dm01@dm01.local '
   sudo cp /home/dm01/capture.py /home/dm01/dmfocus.py /home/dm01/dmlook.py \
-          /home/dm01/led.py /home/dm01/look.json \
+          /home/dm01/led.py /home/dm01/look.json /home/dm01/dmedit.py \
           /home/dm01/dmwhisplay.py /home/dm01/whisplay.py /home/dm01/shutter.wav /opt/dm01/
   ls /home/dm01/boot-*.png >/dev/null 2>&1 && sudo cp /home/dm01/boot-*.png /opt/dm01/
   sudo systemctl restart dm01

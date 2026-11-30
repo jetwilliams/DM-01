@@ -10,6 +10,7 @@ What runs on DM-01, installed to `/opt/dm01`. Deploy with `scripts/deploy.sh`.
 | `dmfocus.py` | Sharpness measurement, written into every frame's log |
 | `dmwhisplay.py` | Screen (preview, boot mark, develop screen), button and status light |
 | `whisplay.py` | The Whisplay HAT's own driver, vendored |
+| `dmedit.py` | The recipe editor: pick a frame's flat copy, move the sliders, see it developed, save to the camera or as a preset. Optional live view. Run `scripts/edit.sh` |
 | `led.py` | Status light patterns |
 | `shutter.wav` | Shutter sound (real CC0 recording, trimmed to 231 ms) |
 | `boot-280x240.png` | Boot screen: white JW mark on black |

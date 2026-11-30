@@ -4,6 +4,34 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## V2.2 — 30 Nov 2026
+
+```
+DM-01 v2.2: fix on-charge develop ignoring the recipe; new recipe editor
+
+Fix: prints made on charge ignored look.json. The darkroom develops each
+frame with `python3 dmlook.py NEG PRINT`, and that entry point never called
+load(), so every print since v2.0's develop-on-charge (DM_0345 to DM_0356)
+used dmlook's built-in defaults: neither the V1 recipe nor v2.1's. It now
+loads look.json first. Checked on the camera: DM_0339 through the develop
+path now gives p25/50/95 = 17/96/231 (v2.1 recipe, target 48/96/231).
+
+New: recipe editor (camera/dmedit.py, scripts/edit.sh). Replaces the old
+orange bench tool for editing the look.
+- Pick any frame the camera has shot and edit from its flat copy.
+- Views: RAW (flat copy), DEVELOPED, 100% (centre at full resolution, the
+  only view where grain and sharpening look as they print), RAW | DEVELOPED.
+- SAVE TO CAMERA writes look.json; SAVE AS PRESET keeps named recipes in
+  /opt/dm01/presets/ to load later.
+- LIVE: optional live view, developed. Borrows the sensor from dm01 while
+  on and hands it back when switched off, the page closes, or after 60 s idle.
+- Black and white, DM-01 branding. The camera keeps shooting while editing.
+- Measured on the camera: preview develop ~0.5 s, 100% view ~1.4 s,
+  live ~0.5 s per frame.
+```
+
+---
+
 ## V2.1 — 30 Nov 2026
 
 ```
