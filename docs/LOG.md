@@ -1,5 +1,9 @@
 # DM-01 log book
 
+## 1 Dec 2026, 9:18pm
+
+New colour profile is much better. However, in very strong light the whites get way too blown out. Basically impossible to use in direct sunlight. Works best in and around shadows. Interested to see how the Pi Module 3 sensor and lens performs compared to this.
+
 ## 1 Dec 2026, 2:27pm
 
 I want to be able to take this camera everywhere, however, the lens is too big that it can't fit in my pocket. I also worry about exposed electronics breaking if I throw it in a bag. This needs to improve if I want to make it easier to shoot more. 
