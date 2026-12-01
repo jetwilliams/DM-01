@@ -1,5 +1,9 @@
 # DM-01 log book
 
+## 1 Dec 2026, 2:27pm
+
+I want to be able to take this camera everywhere, however, the lens is too big that it can't fit in my pocket. I also worry about exposed electronics breaking if I throw it in a bag. This needs to improve if I want to make it easier to shoot more. 
+
 ## 30 Nov 2026, 7:09pm
 
 The recipe for the camera needs to change. It's too harsh. To solve this I will gather all the histograms from my favourite images, find the median among all the data and use that as a base to build the next tone recipe from.
@@ -18,5 +22,5 @@ A lot of the images I take on the bike to work end up super boring as I end up c
 
 ## 29 Nov 2026, 4:06pm
 
-It's hard shooting without a dedicated button. Sometimes playing around with the tiny built in buttons on the components take so long that you lose the shot.
+It's hard shooting without a dedicated button. Sometimes playing around with the tiny built in toggle on the components take so long that you lose the shot.
 
