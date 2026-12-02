@@ -1,5 +1,9 @@
 # DM-01 log book
 
+## 2 Dec 2026, 9:18pm
+
+New lens and components have arrived for the V2. Going to reprogram and assemble tomorrow. 
+
 ## 1 Dec 2026, 9:18pm
 
 New colour profile is much better. However, in very strong light the whites get way too blown out. Basically impossible to use in direct sunlight. Works best in and around shadows. Interested to see how the Pi Module 3 sensor and lens performs compared to this.
