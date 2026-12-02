@@ -1,6 +1,10 @@
 # DM-01 log book
 
-## 2 Dec 2026, 9:18pm
+## 2 Dec 2026, 9:46pm
+
+Left the camera in my bag and have been met with a cracked display. This is unacceptable for a pocket camera. I should be able to throw it in my bag with no protection and it'll be alright.
+
+## 2 Dec 2026, 4:00pm
 
 New lens and components have arrived for the V2. Going to reprogram and assemble tomorrow. 
 
