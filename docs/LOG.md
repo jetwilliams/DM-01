@@ -1,5 +1,13 @@
 # DM-01 log book
 
+## 3 Dec 2026, 3:10pm
+
+Somehow the camera screen has gotten even more damaged. The whole thing is now completely glitched out. However, I realised something. Maybe I don't even need a screen. Especially if the next lens I swap into the Pi has an autofocus system I'm going to train. The photos from the camera are supposed to be viewed at home. Not in the street. In the street the priority is shooting quickly and on the move. If You're taking time to frame up the shot it's likely you will lose the moment.
+
+I'd also like the camera to have as little buttons and controls as possible. All you should need to do is turn it on, instinctively aim the camera, push the shutter button, then when you're done shooting you plug it into your computer to begin the developing process. Where your photos from the day will slowly appear one by one.
+
+This is similar to how I'd shoot on my first GoPro which also had no screen. I'd take it into the ocean, point it into a barrel and hope for the best. In the beginning I missed most of the shots but not long after that did my intuition on where to stick the camera started to improve. It makes sense this is the same instinct I want to carry into the street because surf photography is also such a fast paced environment where you don't have time to frame up or even check your images. That's the reward for when you get home. 
+
 ## 2 Dec 2026, 9:46pm
 
 Left the camera in my bag and have been met with a cracked display. This is unacceptable for a pocket camera. I should be able to throw it in my bag with no protection and it'll be alright.
