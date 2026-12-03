@@ -2,11 +2,34 @@
 
 A black-and-white street camera. Named after Daido Moriyama.
 
-Point, press, done. Every frame is saved as it's shot, then developed in the camera with its own look when you put it on charge.
+Point, press, done. Every frame is saved as it's shot. Developing happens at home.
 
-## V1
+Built in the open. Read the [log](docs/LOG.md).
 
-Raspberry Pi 3 Model A+, HQ camera with a 6 mm manual lens, PiSugar 3 Plus battery, Whisplay screen and button, printed tray.
+## V2
+
+### On camera
+
+- No screen
+- Two buttons: power and shutter
+- No sound (discreet), vibration only
+- USB-C charging
+- Durable. Can be thrown in a bag
+- Pocketable
+- Repairable
+- Customisable (open firmware)
+
+### Off camera
+
+- Images develop at home, on your computer
+- Train the autofocus to focus on what you like
+- Create developing formulas for your images
+
+### Hardware
+
+Raspberry Pi 3 Model A+, Camera Module 3 (autofocus), PiSugar 3 Plus battery, one 16 mm shutter button, closed case.
+
+## Folders
 
 | Folder | Contents |
 |---|---|
