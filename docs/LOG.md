@@ -22,7 +22,7 @@ Ok. I have a direction with where I want to take the V2 of the camera. Here's my
 - TRAIN YOUR AUTO FOCUS SYSTEM TO FOCUS ON WHAT YOU LIKE.
 - CREATE DEVELOPING FORMULAS FOR YOUR IMAGES.
 
-The above will guide the develop from here.
+The above will guide the development process from here.
 
 ## 3 Dec 2026, 3:10pm
 
