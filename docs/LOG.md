@@ -1,5 +1,29 @@
 # DM-01 log book
 
+## 3 Dec 2026, 3:45pm
+
+Ok. I have a direction with where I want to take the V2 of the camera. Here's my list.
+
+### ON CAMERA
+
+NO SCREEN
+TWO BUTTONS (POWER + SHUTTER)
+NO SOUND (DISCREET) - VIBRATION ONLY
+USB-C CHARGING
+DURABLE
+CAN BE THROWN IN A BAG
+POCKETABLE
+REPAIREABLE
+CUSTOMISEABLE (OPEN FIRMWARE)
+
+### OFF CAMERA
+
+IMAGES DEVELOP AT HOME. COMPUTER OR PHONE WORKS.
+TRAIN YOUR AUTO FOCUS SYSTEM TO FOCUS ON WHAT YOU LIKE.
+CREATE DEVELOPING FORMULAS FOR YOUR IMAGES.
+
+The above will guide the develop from here.
+
 ## 3 Dec 2026, 3:10pm
 
 Somehow the camera screen has gotten even more damaged. The whole thing is now completely glitched out. However, I realised something. Maybe I don't even need a screen. Especially if the next lens I swap into the Pi has an autofocus system I'm going to train. The photos from the camera are supposed to be viewed at home. Not in the street. In the street the priority is shooting quickly and on the move. If You're taking time to frame up the shot it's likely you will lose the moment.
