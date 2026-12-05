@@ -1,5 +1,9 @@
 # DM-01 log book
 
+## 5 Dec 2026, 3:28pm
+
+I have migrated to the CM3 lens on this new V2 version of the camera. It's much slimmer now which is great. However, the ribbon and the way it connects to the camera is quite awkward. I will need to figure out how to solve this. 
+
 ## 3 Dec 2026, 3:45pm
 
 Ok. I have a direction with where I want to take the V2 of the camera. Here's my list.
