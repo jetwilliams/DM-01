@@ -4,6 +4,22 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## V2.5 — 5 Dec 2026
+
+```
+DM-01 v2.5: V2 photos in their own folder on the card
+
+V2 saves prints to /photos/V2/ and negatives to /photos/V2/FLAT/ (owner,
+5 Dec). Numbering carries on from V1: the first V2 frame is DM_0549.
+The recipe editor reads frames from V2/FLAT/.
+
+On the camera's card, every V1 file (DM_0339-0548 with their negatives,
+and the older IMG_ and TEST_ files) moved into /photos/V1/. 942 files
+before and after, nothing deleted except the V2TEST bench frames.
+```
+
+---
+
 ## V2.4 — 5 Dec 2026
 
 ```

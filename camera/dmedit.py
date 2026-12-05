@@ -35,7 +35,7 @@ from PIL import Image
 import dmlook
 
 PORT = 8080
-FLAT = Path("/photos/FLAT")
+FLAT = Path("/photos/V2/FLAT")
 PRESETS = Path(dmlook.__file__).with_name("presets")
 PREVIEW = 4              # JPEG draft scale: 4056x3040 -> 1014x760, fast to decode
 CROP = (1200, 900)       # the 100% view

@@ -200,12 +200,16 @@ def focus_loop(cam, screen):
 # the card reads as an ordinary camera card on any machine.
 PHOTOS = Path("/photos")
 
+# V2's own folder on the card (owner, 5 Dec): V2/ for prints, V2/FLAT/ for
+# negatives. V1's frames sit in V1/ beside it.
+ROLL = PHOTOS / "V2"
+
 # Since V2 the shutter writes the ungraded negative straight to the card as
 # FLAT/DM_NNNN_FLAT.jpg, and the black-and-white print DM_NNNN.jpg is made
 # later, on charge (owner, 29 Nov: shoot now, develop at home). The negative is
 # also the dataset copy, so framing matches the print pixel for pixel. The look
 # is still the camera's: prints are made by the same dmlook and look-imx708.json.
-FLAT = PHOTOS / "FLAT"
+FLAT = ROLL / "FLAT"
 
 # V2.0's scratch folder. Only read at start, to move any leftover negatives
 # into FLAT/ so they get developed like any other.
@@ -307,7 +311,7 @@ class Counter:
             n = max(n, int(COUNTER.read_text().strip()))
         except (OSError, ValueError):
             pass
-        for folder in (PHOTOS, FLAT, SCRATCH):
+        for folder in (ROLL, FLAT, SCRATCH):
             try:
                 for name in os.listdir(folder):
                     m = _DM.match(name)
@@ -321,7 +325,7 @@ class Counter:
         with self._lock:
             n = self._last + 1
             while any((d / f"DM_{n:04d}{s}").exists() for d, s in
-                      ((PHOTOS, ".jpg"), (FLAT, "_FLAT.jpg"), (SCRATCH, ".jpg"))):
+                      ((ROLL, ".jpg"), (FLAT, "_FLAT.jpg"), (SCRATCH, ".jpg"))):
                 n += 1
             self._last = n
             return n
@@ -384,7 +388,7 @@ def on_charge():
 def undeveloped():
     """Negatives in FLAT/ with no print beside them, oldest first."""
     try:
-        prints = {m.group(1) for m in map(_PRINT.match, os.listdir(PHOTOS)) if m}
+        prints = {m.group(1) for m in map(_PRINT.match, os.listdir(ROLL)) if m}
         negs = sorted((m.group(1), m.group(0))
                       for m in map(_NEG.match, os.listdir(FLAT)) if m)
     except OSError:
@@ -414,8 +418,8 @@ def develop_one(neg, status):
     print on the card is always a whole one. Stops if the cable comes out.
     True = made, False = unplugged, None = this negative failed."""
     n = _NEG.match(neg.name).group(1)
-    out = PHOTOS / f"DM_{n}.jpg"
-    tmp = PHOTOS / f"DM_{n}_tmp.jpg"
+    out = ROLL / f"DM_{n}.jpg"
+    tmp = ROLL / f"DM_{n}_tmp.jpg"
     dark["started"] = time.monotonic()
     child = subprocess.Popen(DEVELOP_CMD + [str(neg), str(tmp)],
                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -443,7 +447,7 @@ def develop_one(neg, status):
 
 
 def darkroom(status):
-    for tmp in PHOTOS.glob("DM_*_tmp.jpg"):      # a develop cut off last time
+    for tmp in ROLL.glob("DM_*_tmp.jpg"):      # a develop cut off last time
         tmp.unlink(missing_ok=True)
     failed = set()       # a negative that won't develop isn't retried until restart
     while True:
@@ -636,7 +640,7 @@ def main():
             "`sudo mount -a` before shooting."
         )
 
-    FLAT.mkdir(exist_ok=True)
+    FLAT.mkdir(parents=True, exist_ok=True)
     global counter
     counter = Counter()
     recover_scratch()
@@ -683,7 +687,7 @@ def main():
     board.on_press(press)
     threading.Thread(target=darkroom, args=(status,), daemon=True).start()
 
-    print(f"\n  negatives -> {FLAT}/  prints -> {PHOTOS}/ on charge  "
+    print(f"\n  negatives -> {FLAT}/  prints -> {ROLL}/ on charge  "
           f"(next DM_{counter._last + 1:04d}, {len(undeveloped())} undeveloped)")
     print(f"  {free_mb(PHOTOS)/1000:.1f}GB free")
     print(f"  look: {'mono' if recipe['mono'] else 'colour'}  "
