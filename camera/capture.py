@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from libcamera import Transform
+from libcamera import Transform, controls
 from picamera2 import Picamera2
 
 import dmfocus
@@ -43,7 +43,7 @@ import led
 # The still configuration gains a second, tiny stream. The sensor is already
 # running continuously for the shutter, so the frames are being produced either
 # way — this only asks the ISP to hand back a downscaled copy of each one.
-FOCUS_LORES = (320, 240)
+FOCUS_LORES = (360, 240)    # 3:2, the shape of the frame, or the preview stretches
 
 # sharpness() and score() come from dmfocus rather than being written again
 # here, for exactly the reason dmlook is shared with dmstream: two copies of
@@ -66,7 +66,7 @@ def say(text, seconds=1.5):
     notice.update(text=text[:16], until=time.monotonic() + seconds)
 
 
-VERSION = "V2.0"
+VERSION = "V2.4"
 
 
 def open_display():
@@ -170,7 +170,9 @@ def focus_loop(cam, screen):
                     screen.message(notice["text"])
                 else:
                     kw = {"y": arr[:h, :w]} if wants_frame else {}
-                    screen.draw(cur=cur, peak=peak, bright=focus["bright"],
+                    # No focus bar (peak 0): it was V1's manual-lens aid, and
+                    # with autofocus there's nothing to turn.
+                    screen.draw(cur=cur, peak=0, bright=focus["bright"],
                                 rising=cur > prev, found=focus["found"], **kw)
             prev = cur
         except Exception as e:
@@ -202,7 +204,7 @@ PHOTOS = Path("/photos")
 # FLAT/DM_NNNN_FLAT.jpg, and the black-and-white print DM_NNNN.jpg is made
 # later, on charge (owner, 29 Nov: shoot now, develop at home). The negative is
 # also the dataset copy, so framing matches the print pixel for pixel. The look
-# is still the camera's: prints are made by the same dmlook and look.json.
+# is still the camera's: prints are made by the same dmlook and look-imx708.json.
 FLAT = PHOTOS / "FLAT"
 
 # V2.0's scratch folder. Only read at start, to move any leftover negatives
@@ -216,59 +218,54 @@ LOW_SPACE_MB = 250
 
 # --- the sensor ------------------------------------------------------------
 
-# §7: native sensor is 4056×3040 (4:3), house ratio is 3:2. Phase 0 shoots
-# full native anyway — open question #2 is measuring the real FOV, and you
-# can't derive what a 3:2 crop gives you from frames already cropped to it.
-# The crop lands once that number is known.
-CAPTURE_SIZE = (4056, 3040)
+# Camera Module 3 (imx708).
 
-# The sensor sits upside down in the case, so every frame came out upside
-# down. Turned 180 degrees in the sensor itself (no cost): the flat copy, the
-# print and the preview all come out the right way up. dmwhisplay turns its
-# preview back by the same amount so the screen looks exactly as before.
-SENSOR_TURN = Transform(hflip=1, vflip=1)
+# 3:2, like the Ricoh GR and 35 mm film (owner, 5 Dec). The sensor's full
+# 4608 x 2592 mode with the sides trimmed by the ISP (ScalerCrop below), so
+# 3888 x 2592 comes out with no scaling.
+SENSOR_MODE = (4608, 2592)
+CAPTURE_SIZE = (3888, 2592)
 
-# §4 and §5 as ISP controls. Every number here is a starting point to verify
-# against real output — §12 is explicit that this is where guesses go
-# confidently and wrongly, so treat the whole block as suspect until you've
-# looked at frames.
+# Right way up as the module sits now. If frames come out upside down once
+# it's in the case, make this Transform(hflip=1, vflip=1) and set
+# dmwhisplay.ROTATE to 180 so the screen matches.
+SENSOR_TURN = Transform()
+
 CONTROLS = {
-    # §4: an ISO ~1600 floor, so grain is present in every frame regardless
-    # of light. On IMX477 a gain of 1.0 is roughly ISO 100, making 16.0 the
-    # nominal 1600. See the note in README — this leaves less room to rise
-    # than §4 assumes.
-    "AnalogueGain": 16.0,
+    # Always focusing; the button only shoots and never waits for focus
+    # (owner, 4 Dec).
+    "AfMode": controls.AfModeEnum.Continuous,
+    "AfSpeed": controls.AfSpeedEnum.Fast,
+    "AfRange": controls.AfRangeEnum.Normal,
 
-    # §4: white balance locked to daylight. Even at Saturation 0 the channel
-    # gains shape the mix, and auto WB means tonal separation drifts frame to
-    # frame. These two numbers are a guess until you shoot a grey card.
+    # The 3:2 crop: centred, full height.
+    "ScalerCrop": (360, 0, 3888, 2592),
+
+    # Exposure exactly as V1 shot (owner, 5 Dec): gain fixed at 16x, so grain
+    # is in every frame; the camera sets the shutter time.
+    "AnalogueGain": 16.0,
+    "ExposureValue": -0.67,
+
+    # White balance locked to V1's numbers, so the B&W mix matches V1.
     "AwbEnable": False,
     "ColourGains": (2.4, 1.6),      # (red, blue)
 
-    # §4: permanent negative bias — protects highlights, crushes blacks.
-    "ExposureValue": -0.67,
-
-    # §5 called for hardware mono here, at zero cost. Deliberately not doing
-    # that: the negative is kept in colour and dmlook does the conversion in
-    # development, so the button produces the same print as the darkroom
-    # sliders — and a frame stays re-gradeable instead of being mono forever.
-    # The cost is one channel mix per print, which is nothing next to the blurs.
+    # Kept in colour; dmlook makes the B&W in development, so a frame stays
+    # re-gradeable.
     "Saturation": 1.0,
 
-    # §5: "the ISP's denoise is the enemy of everything here."
-    "NoiseReductionMode": 0,        # draft.NoiseReductionModeEnum.Off
+    # "The ISP's denoise is the enemy of everything here."
+    "NoiseReductionMode": 0,
 }
 
-# Contrast and Sharpness are deliberately left at ISP defaults. §5 puts them
-# in the tuning file and Phase 3 owns them; dialling them in here would mean
-# tuning the look by accident, on the bench, before there's a corpus.
-
-# §4 wants max exposure capped near 1/125. FrameDurationLimits is the lever,
-# but at full sensor resolution the IMX477 reads out in ~100ms, so libcamera
-# will clamp this up to the mode minimum and the cap won't bind. Applied
-# anyway, separately, so a rejection doesn't take the rig down — and the real
-# exposure is printed per frame so you can see how far off it lands.
+# A cap near 1/125. The 4608 x 2592 mode reads out at ~14 fps, so libcamera
+# clamps this up to the mode minimum; applied anyway, separately, so a
+# rejection doesn't take the rig down.
 SHUTTER_CAP = {"FrameDurationLimits": (8000, 8000)}
+
+# libcamera's AfState numbers. LensPosition is in dioptres: 1 / distance in
+# metres, so 0.5 = 2 m and 0 = infinity.
+AF_STATE = {0: "idle", 1: "scanning", 2: "focused", 3: "failed"}
 
 
 # --- capture ---------------------------------------------------------------
@@ -594,7 +591,9 @@ def _capture(cam, status, board):
     print(
         f"{path.name}  {taken:%Y-%m-%d %H:%M:%S}  {ms:5.0f}ms  {kb:6.0f}KB  "
         f"{shutter:>9}  gain {meta.get('AnalogueGain', 0):5.1f}  "
-        f"lux {meta.get('Lux', 0):6.0f}  focus {focus['score']:5.1f}"
+        f"lux {meta.get('Lux', 0):6.0f}  focus {focus['score']:5.1f}  "
+        f"af {AF_STATE.get(meta.get('AfState'), '?')} "
+        f"lens {meta.get('LensPosition', 0):.2f}"
     )
     with _press_lock:
         waiting = _presses
@@ -644,9 +643,14 @@ def main():
 
     recipe = dmlook.load()
 
+    # Which firmware this is, while the sensor starts. The first preview
+    # frame replaces it, so it adds no wait.
+    screen.message("DM-01 V2")
+
     cam = Picamera2()
     cam.configure(cam.create_still_configuration(
         main={"size": CAPTURE_SIZE},
+        sensor={"output_size": SENSOR_MODE},
         # The focus feed. The sensor is already running full-time for the
         # shutter, so this asks the ISP for a downscaled copy of frames it is
         # producing anyway rather than for any extra work from the sensor.

@@ -63,7 +63,7 @@ MARGIN = 14
 # probably end up 90 or 270 once we know which way up the owner holds it. The 4:3
 # frame is scaled to fit whatever's left of the panel and keeps its shape,
 # so what's on the screen is what's on the card.
-ROTATE = 180    # undoes capture.py's SENSOR_TURN, so the screen is unchanged
+ROTATE = 0      # matches capture.py's SENSOR_TURN (none on the CM3)
 
 # How the panel itself is held. 0 = portrait (240 wide, 280 tall). 270 = the
 # camera turned to the left so the screen reads landscape (280 wide, 240

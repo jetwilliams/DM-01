@@ -7,8 +7,9 @@ shutter button and the slider interface would drift, and the print you get in
 the field would stop matching the one you dialled in at the desk. There is
 exactly one tone_lut() and one develop().
 
-The recipe is look.json beside this file. Reload it with load(); nothing here caches
-it across calls except the vignette mask, which is keyed on its own parameters.
+The recipe is look-imx708.json beside this file, the V2 look for the Camera
+Module 3. Reload it with load(); nothing here caches it across calls except the
+vignette mask, which is keyed on its own parameters.
 """
 
 import json
@@ -18,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageFilter
 
-RECIPE = str(Path(__file__).with_name("look.json"))
+RECIPE = str(Path(__file__).with_name("look-imx708.json"))
 
 LOOK = {
     "mono": 1,         # 0/1
@@ -190,5 +191,5 @@ if __name__ == "__main__":
     # capture.py runs each print as its own low-priority process:
     #   python3 dmlook.py NEGATIVE PRINT
     import sys
-    load()          # the camera's recipe, look.json; without it the defaults above apply
+    load()          # the camera's recipe; without it the defaults above apply
     develop_file(sys.argv[1], sys.argv[2])

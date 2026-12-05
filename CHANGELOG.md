@@ -4,6 +4,37 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## V2.4 — 5 Dec 2026
+
+```
+DM-01 v2.4: Camera Module 3 with autofocus
+
+V2 runs on the Camera Module 3 only. V1 (HQ camera + 6 mm lens) is the
+v1-hq release.
+
+- 3:2, 3888 x 2592, like the Ricoh GR (owner, 5 Dec): the sensor's full
+  4608 x 2592 mode with the sides trimmed, no scaling.
+- Continuous autofocus, fast. The button only shoots and never waits for
+  focus (owner, 4 Dec).
+- Shoots exactly as V1 did (owner, 5 Dec): gain fixed at 16x (~ISO 1600),
+  EV -0.67, white balance locked to V1's gains, denoise off, same shutter cap.
+- V2 look in its own file, look-imx708.json, started as a copy of the V1
+  look. The recipe editor and the darkroom use it.
+- Boot screen shows "DM-01 V2" while the sensor starts.
+- No focus bar on the screen (it was V1's manual-lens aid).
+- Journal line per frame includes autofocus state and lens position.
+- deploy.sh carries look-imx708.json.
+
+Measured on the camera, 20 shots 0.7 s apart, indoors:
+- V2: 20 of 20 saved, 20 of 20 focused at capture, shot-to-ready
+  491-625 ms (median ~550 ms), preview 10 fps.
+- V2 with V1's exposure, 10 shots: 10 of 10 focused at capture, shot-to-ready
+  479-633 ms, shutter 1/38-1/156 s indoors, ~1.9 MB per negative.
+- V1 (last 200 frames in the journal): shot-to-ready median 795 ms.
+```
+
+---
+
 ## V2.2 — 30 Nov 2026
 
 ```
