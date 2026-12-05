@@ -2,7 +2,7 @@
 
 ## 5 Dec 2026, 3:28pm
 
-I have migrated to the CM3 lens on this new V2 version of the camera. It's much slimmer now which is great. However, the ribbon and the way it connects to the camera is quite awkward. I will need to figure out how to solve this. 
+I have migrated to the CM3 lens on this new V2 version of the camera. It's much slimmer now which is great. However, the ribbon and the way it connects to the camera is quite awkward. I will need to figure out how to solve this. Also, the only other issue with the CM3 is that there's no lens cap. Makes me worried it might get scratched if I leave in my pocket.
 
 ## 3 Dec 2026, 3:45pm
 
