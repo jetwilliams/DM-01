@@ -4,7 +4,7 @@ A black-and-white street camera. Named after Daido Moriyama.
 
 Point, press, done. Every frame is saved as it's shot. Developing happens at home.
 
-Built in the open. Read the [log](docs/LOG.md).
+Built in the open. Read the [log](LOG.md).
 
 ## V2
 
@@ -38,4 +38,4 @@ Raspberry Pi 3 Model A+, Camera Module 3 (autofocus), PiSugar 3 Plus battery, on
 | `scripts/` | Deploy, restart, power off; `tone/` measures photo histograms |
 | `hardware/` | Bill of materials |
 | `case/` | The printed tray: STL, print file, generator script |
-| `docs/` | Drawing sheets, the build log (`LOG.md`), tone studies (`tone-study/`) |
+| `docs/` | Drawing sheets, tone studies (`tone-study/`) |
