@@ -230,10 +230,31 @@ LOW_SPACE_MB = 250
 SENSOR_MODE = (4608, 2592)
 CAPTURE_SIZE = (3888, 2592)
 
-# Right way up as the module sits now. If frames come out upside down once
-# it's in the case, make this Transform(hflip=1, vflip=1) and set
-# dmwhisplay.ROTATE to 180 so the screen matches.
-SENSOR_TURN = Transform()
+# The module sits upside down in the mount (5 Dec), so the frame is turned
+# 180 degrees in the sensor itself (no cost). dmwhisplay.ROTATE turns the
+# preview back by the same amount.
+SENSOR_TURN = Transform(hflip=1, vflip=1)
+
+# ISO 800-1600 (owner, 5 Dec). 1600 (16x gain) everywhere, like V1, so the
+# grain is in every frame. Only once the shutter is at its fastest does the
+# gain step down, to 800 (8x). The sensor can go to 1/38000 s; libcamera's
+# own exposure table stopped at 1/4762 s, which blew out bright sun at 1600.
+# This replaces that table: from the brightest scene up, first gain rises
+# 8x -> 16x at the fastest shutter, then shutter slows at 16x.
+ISO_RANGE = (8.0, 16.0)             # analogue gain: ~ISO 800 to ~ISO 1600
+SHUTTER_FASTEST = 26                # microseconds, the sensor's limit
+SHUTTER_SLOWEST = 66666             # 1/15 s, as libcamera's own table
+
+
+def tuning():
+    """The CM3's tuning file with the exposure table above in every mode."""
+    t = Picamera2.load_tuning_file("imx708.json")
+    agc = Picamera2.find_tuning_algo(t, "rpi.agc")
+    for ch in agc.get("channels", [agc]):
+        for mode in ch["exposure_modes"].values():
+            mode["shutter"] = [SHUTTER_FASTEST, SHUTTER_FASTEST, SHUTTER_SLOWEST]
+            mode["gain"] = [ISO_RANGE[0], ISO_RANGE[1], ISO_RANGE[1]]
+    return t
 
 CONTROLS = {
     # Always focusing; the button only shoots and never waits for focus
@@ -245,9 +266,8 @@ CONTROLS = {
     # The 3:2 crop: centred, full height.
     "ScalerCrop": (360, 0, 3888, 2592),
 
-    # Exposure exactly as V1 shot (owner, 5 Dec): gain fixed at 16x, so grain
-    # is in every frame; the camera sets the shutter time.
-    "AnalogueGain": 16.0,
+    # Exposure as V1 shot (owner, 5 Dec), with gain set by the ISO range
+    # above rather than fixed at 16x.
     "ExposureValue": -0.67,
 
     # White balance locked to V1's numbers, so the B&W mix matches V1.
@@ -604,6 +624,54 @@ def _capture(cam, status, board):
     status.set(led.BUSY if waiting else led.READY)
 
 
+# --- other shutters ------------------------------------------------------
+
+# The PiSugar button. pisugar-server reads the tap off its board and tells
+# every client on its socket ("single"). Listening here costs nothing per shot;
+# the old route had pisugar-server start `systemctl kill` for every press.
+# Measured 7 Dec: tap reported -> frame started was 37 ms that way. Most of the
+# press-to-photo delay is before that, inside the PiSugar, which only reports a
+# tap after you let go and checks every 100 ms. Not fixable in software.
+PISUGAR_SOCK = "/tmp/pisugar-server.sock"
+
+
+def pisugar_loop():
+    import socket
+    while True:
+        try:
+            s = socket.socket(socket.AF_UNIX)
+            s.connect(PISUGAR_SOCK)
+            buf = b""
+            while True:
+                d = s.recv(256)
+                if not d:
+                    break
+                buf += d
+                *lines, buf = buf.split(b"\n")
+                if any(l.strip() == b"single" for l in lines):
+                    press()
+        except OSError:
+            pass
+        time.sleep(2)                # server restarting, or not up yet
+
+
+# The 6x6 button, when it's wired: one leg to GPIO26 (pin 37), the other to GND
+# (pin 39). Read directly, internal pull-up, pressed = low, 20 ms debounce.
+# With nothing wired the pin sits high and this never fires.
+SHUTTER_GPIO = 26
+
+
+def gpio_button():
+    try:
+        from gpiozero import Button
+        b = Button(SHUTTER_GPIO, pull_up=True, bounce_time=0.02)
+        b.when_pressed = lambda: press()
+        return b
+    except Exception as e:
+        print(f"  GPIO{SHUTTER_GPIO} button not available ({e})")
+        return None
+
+
 # --- rig -------------------------------------------------------------------
 
 def main():
@@ -651,7 +719,7 @@ def main():
     # frame replaces it, so it adds no wait.
     screen.message("DM-01 V2")
 
-    cam = Picamera2()
+    cam = Picamera2(tuning=tuning())
     cam.configure(cam.create_still_configuration(
         main={"size": CAPTURE_SIZE},
         sensor={"output_size": SENSOR_MODE},
@@ -685,6 +753,8 @@ def main():
     threading.Thread(target=shutter_loop, args=(cam, status, board),
                      daemon=True).start()
     board.on_press(press)
+    button = gpio_button()           # kept referenced, or gpiozero lets it go
+    threading.Thread(target=pisugar_loop, daemon=True).start()
     threading.Thread(target=darkroom, args=(status,), daemon=True).start()
 
     print(f"\n  negatives -> {FLAT}/  prints -> {ROLL}/ on charge  "
@@ -698,10 +768,10 @@ def main():
     print("  press to shoot, ctrl-c to stop\n")
     status.set(led.READY)
 
-    # The second shutter: a single tap on the PiSugar's button. pisugar-server
-    # runs `systemctl kill --kill-whom=main --signal=SIGUSR1 dm01` on that
-    # event (its config, set 23 Nov), and this fires the same capture() as the
-    # Whisplay button.
+    # A shutter for the bench: `systemctl kill --kill-whom=main
+    # --signal=SIGUSR1 dm01` takes a frame. The PiSugar button no longer comes
+    # this way (pisugar_loop above), so its single_tap_shell must stay empty or
+    # every tap takes two frames.
     signal.signal(signal.SIGUSR1, lambda *_: press())
 
     try:

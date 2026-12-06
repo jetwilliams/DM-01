@@ -63,13 +63,16 @@ MARGIN = 14
 # probably end up 90 or 270 once we know which way up the owner holds it. The 4:3
 # frame is scaled to fit whatever's left of the panel and keeps its shape,
 # so what's on the screen is what's on the card.
-ROTATE = 0      # matches capture.py's SENSOR_TURN (none on the CM3)
+ROTATE = 180    # undoes capture.py's SENSOR_TURN, so the screen is unchanged
 
 # How the panel itself is held. 0 = portrait (240 wide, 280 tall). 270 = the
 # camera turned to the left so the screen reads landscape (280 wide, 240
 # tall): everything — preview and OSD — is laid out landscape and turned
 # onto the panel at the last step. If it comes out upside down, use 90.
-PANEL = 90
+#
+# SETTING. 7 Dec: the body is held upright now, so the panel reads portrait:
+# 0. Was 90 (landscape) before that. 180 is the other way up.
+PANEL = 0
 CW, CH = (H, W) if PANEL in (90, 270) else (W, H)   # canvas we draw on
 
 # Pattern colour per state, (r, g, b) as on/off. Patterns themselves (the

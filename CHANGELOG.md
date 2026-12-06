@@ -4,6 +4,27 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## V2.6 — 7 Dec 2026
+
+```
+DM-01 v2.6: faster PiSugar shutter, upright screen and photos, ISO 800-1600
+
+- PiSugar button: the camera app listens on pisugar-server's socket instead
+  of pisugar-server running systemctl per tap. Tap reported -> frame
+  started: 37 ms -> 1.4 ms. The rest of the delay is inside the PiSugar
+  (reports on release, checked every 100 ms) and can't be changed.
+- Ready for a 6x6 shutter button on GPIO26 (pin 37) + GND (pin 39).
+- Screen: PANEL setting 0 for the upright body (was 90).
+- Photos: turned 180 degrees in the sensor for the new mount. Wide and
+  upright, no re-encoding.
+- ISO 800-1600: 1600 always, shutter down to 1/38000 s, ISO drops to 800
+  only once the shutter is at its fastest. Fixes blown-out sun shots.
+
+Details and before/after numbers: docs/HANDOFF-NOTES.md
+```
+
+---
+
 ## V2.5 — 5 Dec 2026
 
 ```
