@@ -1,5 +1,19 @@
 # DM-01 log book
 
+## 7 Dec 2026, 3:28pm
+
+I found a solution to my shutter button problem I was having and it's come in the form of a bluetooth shutter remote. I think this is a great option because I can shoot with the remote in my pocket while either dangling the camera off my neck, or simply holding and pointing it in the direction of where I want to take the image. 
+
+I have also finally hidden the ribbon connecting camera to the Pi. It looks much better now. 
+
+Currently I'm building a wider case with better grip and the ability to add a camera strap so I can leave it around my neck.
+
+Also, for the time being I'm using some GoPro lights mounted on the top of the body as my light source if ever I need it.
+
+Excited to continue to build out this camera. It's getting really fun.
+
+And finally. Massive shoutout to Bunnie Huang who's been a big inspiration during the process of creating an open piece of hardware.
+
 ## 5 Dec 2026, 3:28pm
 
 I have migrated to the CM3 lens on this new V2 version of the camera. It's much slimmer now which is great. However, the ribbon and the way it connects to the camera is quite awkward. I will need to figure out how to solve this. Also, the only other issue with the CM3 is that there's no lens cap. Makes me worried it might get scratched if I leave in my pocket.
