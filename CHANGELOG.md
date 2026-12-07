@@ -4,6 +4,24 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## V2.7 — 7 Dec 2026
+
+```
+DM-01 v2.7: Bluetooth remote shutter
+
+- AB Shutter3 Bluetooth remote paired to the camera. Both its buttons send
+  Volume Up the moment they're pressed (not on release). The camera app reads
+  it straight from /dev/input and fires the shutter: key down -> frame
+  started under 1 ms (8 presses). No extra packages.
+- The remote sleeps and reconnects; the app picks its input device up again
+  by itself.
+- Bluetooth set to come on at boot (AutoEnable=true in
+  /etc/bluetooth/main.conf). Checked: after a reboot the remote reconnects
+  on its own.
+```
+
+---
+
 ## V2.6 — 7 Dec 2026
 
 ```

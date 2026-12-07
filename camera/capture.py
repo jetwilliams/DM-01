@@ -18,6 +18,7 @@ import os
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import threading
@@ -672,6 +673,50 @@ def gpio_button():
         return None
 
 
+# Bluetooth remote (AB Shutter3, paired 7 Dec). It shows up as a keyboard and
+# sends Volume Up the moment it's pressed, not on release. Read straight from
+# /dev/input, no extra packages. The remote sleeps and reconnects, so its
+# input device comes and goes: look for it again every 2 s.
+REMOTE_NAME = "Shutter"
+REMOTE_KEYS = {115, 28}             # KEY_VOLUMEUP, KEY_ENTER
+_EVENT = struct.Struct("llHHi")     # input_event: time, type, code, value
+
+
+def remote_loop():
+    import glob
+    import select
+    open_fds = {}
+    while True:
+        for ev in glob.glob("/sys/class/input/event*"):
+            path = "/dev/input/" + os.path.basename(ev)
+            if path in open_fds.values():
+                continue
+            try:
+                with open(ev + "/device/name") as fh:
+                    if REMOTE_NAME not in fh.read():
+                        continue
+                open_fds[os.open(path, os.O_RDONLY | os.O_NONBLOCK)] = path
+            except OSError:
+                pass
+        if not open_fds:
+            time.sleep(2)
+            continue
+        ready, _, _ = select.select(list(open_fds), [], [], 2)
+        for fd in ready:
+            try:
+                data = os.read(fd, _EVENT.size * 64)
+            except OSError:
+                data = b""
+            if not data:                 # remote went to sleep
+                os.close(fd)
+                del open_fds[fd]
+                continue
+            for i in range(0, len(data) - _EVENT.size + 1, _EVENT.size):
+                _, _, typ, code, val = _EVENT.unpack_from(data, i)
+                if typ == 1 and val == 1 and code in REMOTE_KEYS:
+                    press()
+
+
 # --- rig -------------------------------------------------------------------
 
 def main():
@@ -755,6 +800,7 @@ def main():
     board.on_press(press)
     button = gpio_button()           # kept referenced, or gpiozero lets it go
     threading.Thread(target=pisugar_loop, daemon=True).start()
+    threading.Thread(target=remote_loop, daemon=True).start()
     threading.Thread(target=darkroom, args=(status,), daemon=True).start()
 
     print(f"\n  negatives -> {FLAT}/  prints -> {ROLL}/ on charge  "

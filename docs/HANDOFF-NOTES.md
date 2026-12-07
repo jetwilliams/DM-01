@@ -1,5 +1,25 @@
 # Handoff notes
 
+## 7 Dec 2026, later: Bluetooth remote shutter (v2.7)
+
+The PiSugar button is slow by design (reports on release, polled every
+100 ms), so the shutter is now a Bluetooth remote: AB Shutter3,
+FF:FF:50:02:B8:6F, paired, bonded and trusted.
+
+- Both buttons send KEY_VOLUMEUP (115) on press. capture.py `remote_loop()`
+  reads it from /dev/input/event* (device name contains "Shutter") and fires
+  the shutter on key down. Enter (28) also works, for remotes that send it.
+- Measured: key down -> frame started 0-1 ms, 8 of 8 presses.
+- Bluetooth was off at boot; /etc/bluetooth/main.conf now has
+  AutoEnable=true (backup main.conf.v2.6). After a reboot the remote
+  reconnected by itself.
+- The remote sleeps when idle; the first press after that wakes and
+  reconnects it (~1-2 s), so that press may be slow or lost.
+- Pairing a new remote: put it in pairing mode, then on the camera
+  `bluetoothctl` -> scan on -> pair <MAC> -> trust <MAC> -> connect <MAC>.
+
+Rollback to v2.6: `sudo cp -a /opt/dm01-v2.6/. /opt/dm01/ && sudo systemctl restart dm01`.
+
 ## 7 Dec 2026: shutter delay, screen direction, photo orientation (v2.6)
 
 Body assembled: tray v0.7.12, ribbon under the battery, held upright.
