@@ -10,7 +10,7 @@ Built in the open. Read the [log](LOG.md).
 
 _Current Build_
 
-<img src="build/2026-12-07-tray-v0720-front.jpg" width="600">
+<img src="build/2026-12-07-tray-v0720-front.jpg" width="400">
 
 ### On camera
 
