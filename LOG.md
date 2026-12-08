@@ -1,5 +1,27 @@
 # DM-01 log book
 
+## 8 Dec 2026, 12:08pm
+
+I have realised I need to build a webpage for the DM-01.
+
+Also, I may potentially need to change the name of the camera from DM-01 to something with more personality so it feels like a real product.
+
+I think this will help position the camera as a memorable open-source street alternative to expensive products like the Ricoh GR IV and the FujiFilm X100VI.
+
+Some inspirations for the site and name change include:
+
+-[Tomu](https://tomu.im/)
+-[Tangara](https://www.crowdsupply.com/cool-tech-zone/tangara)
+-[Baochip](https://www.baochip.com/)
+
+The reason why I like the above include:
+
+1. I like how minimal the Tomu website is and the styling of the monospaced text. Along with this I like the characterisation and naming of the product. This adds personality. The art style reminds me of characters from early 2000s mini clip games. 
+
+2. The Tangara crowd supply page is great because the product looks beautiful. It's presented in the right lighting. There's multiple angles. A demo video. A clear, simple, presentation of what the product is with slick documentation draws me in and makes me want one. 
+
+3. Similar to the Tomu. I also like the styling of Bunnie's Baochip. It also uses the monospace font, and the faded black background. Something else I thought was smart about the Baochip site was that it was created for both humans and AI's. Hence why the site is so minimal. The logo is also beautiful and it makes me want to develop one for the camera. 
+
 ## 7 Dec 2026, 3:28pm
 
 I found a solution to my shutter button problem I was having and it's come in the form of a bluetooth shutter remote. I think this is a great option because I can shoot with the remote in my pocket while either dangling the camera off my neck, or simply holding and pointing it in the direction of where I want to take the image. 
