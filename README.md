@@ -1,4 +1,4 @@
-# DM-01
+# DM-01: Open Street Camera
 
 A black-and-white street camera. Named after Daido Moriyama.
 
