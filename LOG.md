@@ -2,6 +2,10 @@
 
 ## 8 Dec 2026, 12:08pm
 
+Just got back from shooting in the city. I really like the setup with the remote shutter. I'm going to continue shooting like this as I develop the camera. However I have also realised the camera performs best in the shadows and darker environments. If I shoot in direct sunlight the images get way too blown out. I will likely adjust the ISO to make sure it's not always overexposed. Other than that the images I did take in the darker spots of the city came out really nice. 
+
+## 8 Dec 2026, 12:08pm
+
 I have realised I need to build a webpage for the DM-01.
 
 Also, I may potentially need to change the name of the camera from DM-01 to something with more personality so it feels like a real product.
