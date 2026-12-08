@@ -8,8 +8,6 @@ Built in the open. Read the [log](LOG.md).
 
 ## V2
 
-_Current Build_
-
 <img src="build/2026-12-07-tray-v0720-front.jpg" width="400">
 
 ### On camera
