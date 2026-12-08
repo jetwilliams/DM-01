@@ -56,4 +56,4 @@ bluetoothctl
 
 Bluetooth must come on at boot: `AutoEnable=true` in `/etc/bluetooth/main.conf`.
 
-After that the remote reconnects by itself whenever both are on.
+After that the remote reconnects by itself whenever both are on, and the camera plays a short two-note chime each time it does.

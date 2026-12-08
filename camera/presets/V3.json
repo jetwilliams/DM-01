@@ -1,0 +1,18 @@
+{
+  "mono": 1,
+  "contrast": 155,
+  "black": 1,
+  "white": 248,
+  "gamma": 0.66,
+  "scurve": 51,
+  "grain": 3,
+  "grainsize": 2,
+  "vignette": 49,
+  "vigsize": 64,
+  "bloom": 57,
+  "diffuse": 26,
+  "sharpen": 15,
+  "mix_r": 30,
+  "mix_g": 59,
+  "mix_b": 11
+}

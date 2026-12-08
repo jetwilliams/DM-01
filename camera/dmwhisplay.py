@@ -94,6 +94,8 @@ LOCKOUT = 0.15
 # The shutter sound: a generated two-part mechanical click (no sample
 # licensing), 140 ms, 48 kHz stereo. Played by Board.click().
 SHUTTER_WAV = Path(__file__).with_name("shutter.wav")
+# Two short rising tones when the Bluetooth remote connects (7 Dec).
+CONNECT_WAV = Path(__file__).with_name("connect.wav")
 
 
 def sound_card():
@@ -200,11 +202,18 @@ class Board:
         so the capture path never waits on audio. Silent if the sound card
         isn't up. The camera must not depend on its speaker any more than on
         its screen."""
-        if self._card is None or not SHUTTER_WAV.exists():
+        self._play(SHUTTER_WAV)
+
+    def chime(self):
+        """Remote connected: the next press will fire."""
+        self._play(CONNECT_WAV)
+
+    def _play(self, wav):
+        if self._card is None or not wav.exists():
             return
         try:
             subprocess.Popen(["aplay", "-q", "-D", f"plughw:CARD={self._card}",
-                              str(SHUTTER_WAV)],
+                              str(wav)],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception:
             pass

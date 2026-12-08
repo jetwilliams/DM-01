@@ -20,7 +20,7 @@ git diff --quiet -- camera/look-imx708.json camera/presets 2>/dev/null || \
 
 scp -q camera/capture.py camera/dmfocus.py camera/dmlook.py \
        camera/led.py camera/look-imx708.json camera/dmedit.py \
-       camera/dmwhisplay.py camera/whisplay.py camera/shutter.wav \
+       camera/dmwhisplay.py camera/whisplay.py camera/shutter.wav camera/connect.wav \
        dm01@dm01.local:/home/dm01/ || exit 1
 ls camera/boot-*.png >/dev/null 2>&1 && \
   { scp -q camera/boot-*.png dm01@dm01.local:/home/dm01/ || exit 1; }
@@ -28,7 +28,7 @@ ls camera/boot-*.png >/dev/null 2>&1 && \
 ssh -t dm01@dm01.local '
   sudo cp /home/dm01/capture.py /home/dm01/dmfocus.py /home/dm01/dmlook.py \
           /home/dm01/led.py /home/dm01/look-imx708.json /home/dm01/dmedit.py \
-          /home/dm01/dmwhisplay.py /home/dm01/whisplay.py /home/dm01/shutter.wav /opt/dm01/
+          /home/dm01/dmwhisplay.py /home/dm01/whisplay.py /home/dm01/shutter.wav /home/dm01/connect.wav /opt/dm01/
   ls /home/dm01/boot-*.png >/dev/null 2>&1 && sudo cp /home/dm01/boot-*.png /opt/dm01/
   sudo systemctl restart dm01
   sleep 8

@@ -236,14 +236,18 @@ CAPTURE_SIZE = (3888, 2592)
 # preview back by the same amount.
 SENSOR_TURN = Transform(hflip=1, vflip=1)
 
-# ISO 800-1600 (owner, 5 Dec). 1600 (16x gain) everywhere, like V1, so the
-# grain is in every frame. Only once the shutter is at its fastest does the
-# gain step down, to 800 (8x). The sensor can go to 1/38000 s; libcamera's
-# own exposure table stopped at 1/4762 s, which blew out bright sun at 1600.
-# This replaces that table: from the brightest scene up, first gain rises
-# 8x -> 16x at the fastest shutter, then shutter slows at 16x.
-ISO_RANGE = (8.0, 16.0)             # analogue gain: ~ISO 800 to ~ISO 1600
-SHUTTER_FASTEST = 26                # microseconds, the sensor's limit
+# ISO 1600 (16x gain) everywhere, like V1, so the grain is in every frame.
+# Only in sun, once the shutter is at its fastest, does the gain come down,
+# as far as the scene needs (owner, 8 Dec: "darker shots stay the same ...
+# bring the brightness down on the SUN SHOTS").
+# At this full-resolution mode the sensor's fastest shutter is 1/4762 s
+# (210 us; asked for 100 us it gives 210, measured 8 Dec). The table used to
+# say 26 us, so in sun the exposure asked for a shutter the sensor couldn't
+# give, never lowered the gain, and frames came out 2-3 stops too bright.
+# From the brightest scene up: gain rises to 16x at 1/4762 s, then the
+# shutter slows at 16x. Anything slower than 1/4762 s is exactly as before.
+ISO_RANGE = (1.12, 16.0)            # analogue gain: sensor minimum to ~ISO 1600
+SHUTTER_FASTEST = 210               # microseconds, the sensor's limit in this mode
 SHUTTER_SLOWEST = 66666             # 1/15 s, as libcamera's own table
 
 
@@ -676,17 +680,19 @@ def gpio_button():
 # Bluetooth remote (AB Shutter3, paired 7 Dec). It shows up as a keyboard and
 # sends Volume Up the moment it's pressed, not on release. Read straight from
 # /dev/input, no extra packages. The remote sleeps and reconnects, so its
-# input device comes and goes: look for it again every 2 s.
+# input device comes and goes: look for it again every 2 s. on_connect runs
+# each time it (re)appears: the connect chime.
 REMOTE_NAME = "Shutter"
 REMOTE_KEYS = {115, 28}             # KEY_VOLUMEUP, KEY_ENTER
 _EVENT = struct.Struct("llHHi")     # input_event: time, type, code, value
 
 
-def remote_loop():
+def remote_loop(on_connect=lambda: None):
     import glob
     import select
     open_fds = {}
     while True:
+        was_connected = bool(open_fds)
         for ev in glob.glob("/sys/class/input/event*"):
             path = "/dev/input/" + os.path.basename(ev)
             if path in open_fds.values():
@@ -698,6 +704,8 @@ def remote_loop():
                 open_fds[os.open(path, os.O_RDONLY | os.O_NONBLOCK)] = path
             except OSError:
                 pass
+        if open_fds and not was_connected:
+            on_connect()
         if not open_fds:
             time.sleep(2)
             continue
@@ -800,7 +808,8 @@ def main():
     board.on_press(press)
     button = gpio_button()           # kept referenced, or gpiozero lets it go
     threading.Thread(target=pisugar_loop, daemon=True).start()
-    threading.Thread(target=remote_loop, daemon=True).start()
+    threading.Thread(target=remote_loop, args=(board.chime,),
+                     daemon=True).start()
     threading.Thread(target=darkroom, args=(status,), daemon=True).start()
 
     print(f"\n  negatives -> {FLAT}/  prints -> {ROLL}/ on charge  "

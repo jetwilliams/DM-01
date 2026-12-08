@@ -4,6 +4,33 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## V2.8 — 8 Dec 2026
+
+```
+DM-01 v2.8: connect chime for the remote, sun shots no longer blown out
+
+- Chime: a short two-note sound each time the Bluetooth remote connects
+  (switched on, or waking up), so you know it's ready. Checked on the
+  camera: plays at start with the remote on, and again ~4 s after a
+  forced disconnect when the remote came back by itself.
+- Sun: at full resolution the sensor's fastest shutter is 1/4762 s
+  (asked for 100 us, it gives 210 us; measured 8 Dec). The exposure table
+  said 1/38000 s, so in sun the camera asked for a shutter it couldn't
+  get, never lowered the ISO, and frames came out 2-3 stops too bright.
+  Of 220 city frames (7 Dec), every one above 10,000 lux sat at 1/4762 s,
+  ISO 1600, and 80 of 83 had over 10% of the frame pure white.
+  Now: at 1/4762 s the ISO comes down from 1600 as far as the sun needs
+  (to the sensor minimum, ~110). Anything slower than 1/4762 s is
+  exactly as before: ISO 1600, same exposure. Shadow and night shots
+  don't change (owner, 8 Dec: "darker shots stay the same").
+  Not yet tested in real sun.
+- V3 preset added to camera/presets/.
+
+Rollback: /opt/dm01-v2.7 on the camera.
+```
+
+---
+
 ## Repo, V2 build docs — 8 Dec 2026
 
 ```
@@ -238,7 +265,7 @@ Files
 
 Screen
 - Boot: black with the white JW mark centred, from the moment the panel
-  comes up until the preview is live. Replaces the JETCAM text.
+  comes up until the preview is live. Replaces the old name text.
 - Focus aid: thin white bar in the top border, full width = at peak
   sharpness (62 of 297 V1 rejects were focus).
 - Black and white only. The name on screen is DM-01.
@@ -251,7 +278,7 @@ Screen
   button thread. The journal now keeps 200 MB so the next one leaves a trace.
 
 Rename
-- jetcam -> dm01 everywhere: dm01.service, dm01-audio.service,
+- Old name -> dm01 everywhere: dm01.service, dm01-audio.service,
   dmstream.service, /opt/dm01, hostname dm01.local, user dm01, modules
   dmlook / dmfocus / dmwhisplay / dmstream / dmlcd / dmview, scratch
   /var/tmp/dm01, scripts. Camera migrated one step at a time with a

@@ -1,5 +1,44 @@
 # Handoff notes
 
+## 8 Dec 2026: remote connect chime, sun exposure (v2.8)
+
+### Connect chime
+
+`remote_loop` calls `board.chime()` when the remote's input device appears
+(no remote -> remote). `camera/connect.wav`: 1320 Hz 70 ms, 50 ms gap,
+1760 Hz 110 ms, 48 kHz stereo, fades in and out. Bench test: chimed at start
+with the remote connected, and ~4 s after a forced disconnect when the
+remote reconnected by itself.
+
+### Sun exposure
+
+The 5 Dec fix (shutter table down to 26 us) never worked. At the
+4608 x 2592 mode the sensor's fastest exposure is 210 us (1/4762 s): set
+manually to 100 us, it reports 210. libcamera lists 26 us because that's the
+limit across all modes.
+
+Before, 220 frames from 7 Dec (flat copies, % of pixels >= 250):
+
+| Lux | Frames | >10% clipped | Shutter |
+|---|---|---|---|
+| under 5,000 | 104 | 3 | 1/31 - 1/4762 s, ISO 1600 |
+| 5,000 - 10,000 | 29 | 3 | 1/2381 - 1/4762 s, ISO 1600 |
+| over 10,000 | 83 | 80 | 1/4762 s, ISO 1600, every one |
+
+Change: `SHUTTER_FASTEST` 26 -> 210 us, `ISO_RANGE` (8, 16) -> (1.12, 16).
+The table is now: 210 us with gain 1.12 -> 16, then shutter 210 us -> 1/15 s
+at 16. Any frame slower than 1/4762 s gets the same shutter and ISO 1600 as
+before.
+
+Not yet tested in real sun (dark on 8 Dec). A torch test reached 13,000 lux
+on the old setting (stuck at 1/4762 s, ISO 1600) but the light dropped before
+the new one ran.
+
+### Rollback
+
+    sudo cp -a /opt/dm01-v2.7/. /opt/dm01/
+    sudo systemctl restart dm01
+
 ## 7 Dec 2026, later: Bluetooth remote shutter (v2.7)
 
 The PiSugar button is slow by design (reports on release, polled every
