@@ -8,6 +8,10 @@ Built in the open. Read the [log](LOG.md).
 
 ## V2
 
+_Current Build_
+
+![DM-01](build/2026-12-07-tray-v0720-front.jpg)
+
 ### On camera
 
 - No screen
