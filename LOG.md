@@ -11,7 +11,9 @@ I think this will help position the camera as a memorable open-source street alt
 Some inspirations for the site and name change include:
 
 -[Tomu](https://tomu.im/)
+
 -[Tangara](https://www.crowdsupply.com/cool-tech-zone/tangara)
+
 -[Baochip](https://www.baochip.com/)
 
 The reason why I like the above include:
