@@ -12,20 +12,24 @@ Built in the open. Read the [log](LOG.md).
 
 ### On camera
 
-- No screen
-- Two buttons: power and shutter
-- No sound (discreet), vibration only
-- USB-C charging
-- Durable. Can be thrown in a bag
-- Pocketable
-- Repairable
-- Customisable (open firmware)
+| Goal | Now |
+|---|---|
+| No screen | Screen still fitted (cracked), not used for shooting |
+| Two buttons: power and shutter | Power button on the battery; shutter on a Bluetooth remote |
+| No sound (discreet), vibration only | Speaker still fitted; vibration not yet |
+| USB-C charging | Yes |
+| Durable. Can be thrown in a bag | Not yet: electronics still exposed |
+| Pocketable | Not yet: the tray is wide for grip |
+| Repairable | Yes: off-the-shelf parts, screws, printed tray |
+| Customisable (open firmware) | Yes |
 
 ### Off camera
 
-- Images develop at home, on your computer
-- Train the autofocus to focus on what you like
-- Create developing formulas for your images
+| Goal | Now |
+|---|---|
+| Images develop at home, on your computer | Yes |
+| Train the autofocus to focus on what you like | In progress |
+| Create developing formulas for your images | Yes: presets in camera/presets |
 
 ### Hardware
 
