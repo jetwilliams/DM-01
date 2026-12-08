@@ -4,6 +4,27 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## Repo, V2 build docs — 8 Dec 2026
+
+```
+DM-01: V2 build docs, tray v0.7.20, licence section
+
+So someone else can build the camera as it is now, from the repo alone.
+
+- case/: tray v0.7.20 (the printed body) replaces v0.6. make_tray.py
+  regenerates tray-v0.7.20.stl byte for byte (checked). v0.6 and its
+  print file stay in git history. case/README.md: print, regenerate,
+  assemble.
+- hardware/BOM.md is now V2. V1's list moved to hardware/BOM-v1.md.
+- hardware/WIRING.md: the stack, the pins in use, the free GPIO26 for a
+  wired button, pairing the Bluetooth remote.
+- docs/SETUP.md: blank card to working camera.
+- README: hardware line matches the build, a Build it list, the Licence
+  section. Drawing sheets marked V1.
+```
+
+---
+
 ## V2.7 — 7 Dec 2026
 
 ```

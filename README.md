@@ -29,7 +29,14 @@ Built in the open. Read the [log](LOG.md).
 
 ### Hardware
 
-Raspberry Pi 3 Model A+, Camera Module 3 (autofocus), PiSugar 3 Plus battery, one 16 mm shutter button, closed case.
+Raspberry Pi 3 Model A+, Camera Module 3 (autofocus), PiSugar 3 Plus battery, PiSugar Whisplay HAT (speaker), Bluetooth shutter remote, printed tray v0.7.20, two GoPro Light Mods on top (optional).
+
+### Build it
+
+1. Buy the parts: [hardware/BOM.md](hardware/BOM.md)
+2. Print the tray: [case/](case/)
+3. Put it together: [hardware/WIRING.md](hardware/WIRING.md)
+4. Set up the card and the software: [docs/SETUP.md](docs/SETUP.md) (card writer in [flash/](flash/))
 
 ## Folders
 
@@ -38,6 +45,14 @@ Raspberry Pi 3 Model A+, Camera Module 3 (autofocus), PiSugar 3 Plus battery, on
 | `camera/` | The software on the camera: capture, the look, focus, screen, status light, services |
 | `flash/` | Sets up a new SD card |
 | `scripts/` | Deploy, restart, power off; `tone/` measures photo histograms |
-| `hardware/` | Bill of materials |
-| `case/` | The printed tray: STL, print file, generator script |
-| `docs/` | Drawing sheets, tone studies (`tone-study/`) |
+| `hardware/` | Bill of materials, wiring |
+| `case/` | The printed tray: STL and generator script |
+| `docs/` | Software setup, drawing sheets (V1), tone studies (`tone-study/`) |
+
+## Licence
+
+DM-01 is open hardware. Build it, change it, share it.
+
+- Code (camera/, scripts/, flash/): GNU GPL v3.0, see LICENSE
+- Hardware (case/, hardware/): CERN-OHL-S v2, see LICENSE-HARDWARE
+- Docs and photos (LOG.md, build/, docs/): CC BY-SA 4.0, see LICENSE-DOCS
