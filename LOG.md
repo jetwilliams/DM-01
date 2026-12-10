@@ -1,5 +1,11 @@
 # DM-01 log book
 
+## 11 Dec 2026, 7:24pm
+
+I have put the old HQ lens and sensor back on and added a much larger screen so I can focus the manual lens. The only issue now is hat it's lost how compact it was. I may very well choose to go back to the CM3 lens and the "screenless" setup for ultimate portability. However, I do like the idea of having the camera mount there so I can experiment with different lenses, plus the image quality is closer to I want on this other sensor. 
+
+A few trade off's I am considering but I will continue to test and work through it. Also, in the state the camera currently is with the new massive 2.8 inch screen it is unusable on the street. Currently working on a full casing so I can protect the electronics and secure the body in the shell much more securely.
+
 ## 8 Dec 2026, 12:08pm
 
 Just got back from shooting in the city. I really like the setup with the remote shutter. I'm going to continue shooting like this as I develop the camera. However I have also realised the camera performs best in the shadows and darker environments. If I shoot in direct sunlight the images get way too blown out. I will likely adjust the ISO to make sure it's not always overexposed. Other than that the images I did take in the darker spots of the city came out really nice. 
