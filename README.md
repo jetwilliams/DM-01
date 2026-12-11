@@ -1,17 +1,17 @@
 # DM-01: Open Street Camera
 
-<a href="https://certification.oshwa.org/au000025.html">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/oshwa/certification-mark-AU000025-wide-white.svg">
-    <img alt="OSHWA certified open source hardware AU000025" src="docs/oshwa/certification-mark-AU000025-wide.svg" width="240">
-  </picture>
-</a>
-
 A black-and-white street camera. Named after Daido Moriyama.
 
 Point, press, done. Every frame is saved as it's shot. Developing happens at home.
 
 Built in the open. Read the [log](LOG.md).
+
+<a href="https://certification.oshwa.org/au000025.html">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/oshwa/certification-mark-AU000025-wide-white.svg">
+    <img alt="OSHWA certified open source hardware AU000025" src="docs/oshwa/certification-mark-AU000025-wide.svg" width="180">
+  </picture>
+</a>
 
 ## V2
 
