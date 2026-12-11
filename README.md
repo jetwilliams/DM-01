@@ -1,5 +1,7 @@
 # DM-01: Open Street Camera
 
+<a href="https://certification.oshwa.org/au000025.html"><img src="docs/oshwa/certification-mark-AU000025-wide.svg" width="240" alt="OSHWA certified open source hardware AU000025"></a>
+
 A black-and-white street camera. Named after Daido Moriyama.
 
 Point, press, done. Every frame is saved as it's shot. Developing happens at home.
@@ -52,6 +54,12 @@ Raspberry Pi 3 Model A+, Camera Module 3 (autofocus), PiSugar 3 Plus battery, Pi
 | `hardware/` | Bill of materials, wiring |
 | `case/` | The printed tray: STL and generator script |
 | `docs/` | Software setup, drawing sheets (V1), tone studies (`tone-study/`) |
+
+## Certification
+
+DM-01 is certified open source hardware by the Open Source Hardware Association, UID AU000025 (11 December 2026). See the [listing](https://certification.oshwa.org/au000025.html).
+
+The certification marks are in [docs/oshwa/](docs/oshwa/). OSHWA's KiCad symbol and footprints, for a future PCB, are in [hardware/oshwa-kicad/](hardware/oshwa-kicad/).
 
 ## Licence
 
