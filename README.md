@@ -1,6 +1,11 @@
 # DM-01: Open Street Camera
 
-<a href="https://certification.oshwa.org/au000025.html"><img src="docs/oshwa/certification-mark-AU000025-wide.svg" width="240" alt="OSHWA certified open source hardware AU000025"></a>
+<a href="https://certification.oshwa.org/au000025.html">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/oshwa/certification-mark-AU000025-wide-white.svg">
+    <img alt="OSHWA certified open source hardware AU000025" src="docs/oshwa/certification-mark-AU000025-wide.svg" width="240">
+  </picture>
+</a>
 
 A black-and-white street camera. Named after Daido Moriyama.
 
