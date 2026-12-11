@@ -1,5 +1,9 @@
 # DM-01 log book
 
+## 12 Dec 2026, 8:25am
+
+The DM-01 is now OSHW certified. I also think I will just keep the DM-01 name for the time being. Especially because it's already in a few databases under that name. Also, I just got gifted the same Ricoh GR Digital II (2007) that broke and ended up inspiring building the DM-01. It's good I got that camera back because I can use it as a benchmark for the black & white recipe I'm developing for this. I will have to take both cameras into the street, compare the JPEGs and adjust accordingly.
+
 ## 11 Dec 2026, 7:24pm
 
 I have put the old HQ lens and sensor back on and added a much larger screen so I can focus the manual lens. The only issue now is hat it's lost how compact it was. I may very well choose to go back to the CM3 lens and the "screenless" setup for ultimate portability. However, I do like the idea of having the camera mount there so I can experiment with different lenses, plus the image quality is closer to I want on this other sensor. 
