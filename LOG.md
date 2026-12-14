@@ -1,5 +1,30 @@
 # DM-01 log book
 
+## 14 Dec 2026, 1:06pm
+
+Here is the data collection I'm planning on doing during my captures moving forward.
+
+### Essential:
+
+- Shutter, aperture, iso [in camera]
+- What is the subject of the image? [manual]
+- Why I did I want to capture the moment? [manual]
+
+### New data fields from added sensors:
+
+- What time was the image taken? [in camera]
+- How far is the subject from the lens? [in camera]
+- What is the brightness of the scene? (measured in lux) [in camera]
+
+### Bonus if possible
+
+- GPS location of images [in camera?]
+- What was the weather at the location of the image (how does this impact light?) [Open weather API?]
+
+I also need to decide if it's worth labeling non selected images. I have significantly more throwaways than keeps so it would take up a lot of time labeling images I don't like. However, I think having the inverse of why I didn't choose an image is actually quite insightful.
+
+I also want to note that manually labeling all these images is a time intensive process which needs to be as simple as possible for me to complete. 
+
 ## 14 Dec 2026, 9:49am
 
 Working on a PCB design to simplify wiring into one board and reworking the shell. I'd also like to use soft TPU for the shutter buttons. Also, want to note that I'm taking design inspo from my old, matte black Nintendo DSi. 
