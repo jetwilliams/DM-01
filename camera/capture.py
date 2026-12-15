@@ -249,11 +249,12 @@ SENSOR_TURN = Transform(hflip=1, vflip=1)
 ISO_RANGE = (1.12, 16.0)            # analogue gain: sensor minimum to ~ISO 1600
 SHUTTER_FASTEST = 210               # microseconds, the sensor's limit in this mode
 SHUTTER_SLOWEST = 66666             # 1/15 s, as libcamera's own table
+TUNING = "imx708.json"
 
 
 def tuning():
     """The CM3's tuning file with the exposure table above in every mode."""
-    t = Picamera2.load_tuning_file("imx708.json")
+    t = Picamera2.load_tuning_file(TUNING)
     agc = Picamera2.find_tuning_algo(t, "rpi.agc")
     for ch in agc.get("channels", [agc]):
         for mode in ch["exposure_modes"].values():
@@ -295,6 +296,59 @@ SHUTTER_CAP = {"FrameDurationLimits": (8000, 8000)}
 # libcamera's AfState numbers. LensPosition is in dioptres: 1 / distance in
 # metres, so 0.5 = 2 m and 0 = infinity.
 AF_STATE = {0: "idle", 1: "scanning", 2: "focused", 3: "failed"}
+
+
+# HQ camera (imx477), back in "for now" (owner, 11 Dec). Picked up at start
+# from what the Pi reports, so refitting the CM3 needs no code change. Full
+# 4056 x 3040 mode, 3:2 by trimming top and bottom: 4056 x 2704, no scaling.
+# No autofocus, the HQ lens is focused by hand. Fastest shutter in this mode
+# measured 110 us on 11 Dec; gain 1.0 to 22x, kept to 16x for ISO 1600 as V2.
+# The lens, written into every frame's EXIF. HQ lenses are manual, with no
+# contacts, so the camera can't tell: change this when the lens changes.
+# SETTING. 11 Dec: V1's 6 mm. 35 mm equivalent on the 3:2 crop
+# (6.29 x 4.19 mm, 7.56 mm diagonal): 6 x 43.27 / 7.56 = 34 mm.
+HQ_LENS = {"make": "Raspberry Pi", "model": "6mm f/1.2 CS-mount",
+           "focal": 6.0, "focal_35": 34}
+LENS = None                         # set by use_hq(); the CM3 writes none
+
+
+def use_hq():
+    global SENSOR_MODE, CAPTURE_SIZE, ISO_RANGE, SHUTTER_FASTEST, TUNING, LENS
+    LENS = HQ_LENS
+    SENSOR_MODE = (4056, 3040)
+    CAPTURE_SIZE = (4056, 2704)
+    ISO_RANGE = (1.0, 16.0)
+    SHUTTER_FASTEST = 110
+    TUNING = "imx477.json"
+    for k in ("AfMode", "AfSpeed", "AfRange"):
+        CONTROLS.pop(k, None)
+    CONTROLS["ScalerCrop"] = (0, 168, 4056, 2704)
+
+
+def exif(meta, stamp):
+    """The whole EXIF block. Picamera2 swaps in whole IFDs rather than
+    merging tags, so its own Make/Model/shutter/ISO are rebuilt here too."""
+    import piexif
+    I, E = piexif.ImageIFD, piexif.ExifIFD
+    zeroth = {I.Make: "Raspberry Pi", I.Model: sensor_model(),
+              I.Software: "George prototype V2", I.DateTime: stamp}
+    ex = {E.DateTimeOriginal: stamp,
+          E.ExposureTime: (int(meta.get("ExposureTime", 0)), 1000000),
+          E.ISOSpeedRatings: int(meta.get("AnalogueGain", 1)
+                                 * meta.get("DigitalGain", 1) * 100)}
+    if LENS:
+        ex[E.LensMake] = LENS["make"]
+        ex[E.LensModel] = LENS["model"]
+        ex[E.FocalLength] = (int(LENS["focal"] * 100), 100)
+        ex[E.FocalLengthIn35mmFilm] = LENS["focal_35"]
+    return {"0th": zeroth, "Exif": ex}
+
+
+def sensor_model():
+    try:
+        return Picamera2.global_camera_info()[0]["Model"]
+    except Exception:
+        return "?"
 
 
 # --- capture ---------------------------------------------------------------
@@ -584,9 +638,8 @@ def _capture(cam, status, board):
     path = FLAT / f"DM_{counter.take():04d}_FLAT.jpg"
     stamp = taken.strftime("%Y:%m:%d %H:%M:%S")
     try:
-        request.save("main", str(path), exif_data={
-            "DateTime": stamp, "DateTimeOriginal": stamp})
         meta = request.get_metadata()
+        request.save("main", str(path), exif_data=exif(meta, stamp))
     except Exception as e:
         # The frame existed and the LED already said so. §8: the error pulse
         # arrives late and contradicts it, and the broken rhythm is the point.
@@ -772,6 +825,10 @@ def main():
     # frame replaces it, so it adds no wait.
     screen.message("George", "prototype V2")
 
+    sensor = sensor_model()
+    if sensor == "imx477":
+        use_hq()
+    print(f"  sensor: {sensor}")
     cam = Picamera2(tuning=tuning())
     cam.configure(cam.create_still_configuration(
         main={"size": CAPTURE_SIZE},

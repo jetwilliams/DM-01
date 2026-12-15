@@ -4,6 +4,24 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## HQ camera — 15 Dec 2026
+
+```
+HQ camera back in, lens written to EXIF
+
+- The camera checks which sensor is fitted at start. With the HQ camera
+  (imx477) it uses the full 4056 x 3040 mode cropped to 3:2, its own
+  tuning file, ISO up to 1600, 110 us fastest shutter, and no autofocus.
+  Refitting the Camera Module 3 needs no code change.
+- Every frame's EXIF now carries make, model, shutter, ISO, software
+  ("George prototype V2") and, on the HQ, the lens: 6 mm, 34 mm
+  equivalent on the 3:2 crop.
+- Screen stays the Whisplay, with the Bluetooth remote as shutter, until
+  the custom board.
+```
+
+---
+
 ## Rename — 15 Dec 2026
 
 ```
