@@ -18,7 +18,7 @@ The difference I believe though is the anchoring of _George_ at the beginning of
 
 This is an important component of rooting the product into physical reality. 
 
-Even though this means I will have to update the OSHA naming and description it will be well worth the hassle of sending a short email requesting to update the page. 
+Even though this means I will have to update the OSHW naming and description it will be well worth the hassle of sending a short email requesting to update the page. 
 
 
 ## 14 Dec 2026, 1:06pm
