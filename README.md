@@ -1,4 +1,4 @@
-# George: _An open street photography camera_
+# George: _An open B&W street photography camera_
 
 Formerly DM-01.
 
