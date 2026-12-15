@@ -1,5 +1,9 @@
 # DM-01 log book
 
+## 15 Dec 2026, 10:10pm
+
+It's offical. Goodbye DM-01. Hello George.
+
 ## 15 Dec 2026, 9:31pm
 
 PCB design is practically ready to get the first 5x units manufactured. I also just threw out a tonne of test prints for the casing which makes me realise that prototyping with a 3D printer leads to lots of waste. I wish I could smelt down my prints, create new material, and feed it back into the printer. 
@@ -26,7 +30,7 @@ The difference I believe though is the anchoring of _George_ at the beginning of
 
 This is an important component of rooting the product into physical reality. 
 
-Even though this means I will have to update the OSHW naming and description it will be well worth the hassle of sending a short email requesting to update the page. 
+Even though this means I will have to update the OSHWA naming and description it will be well worth the hassle of sending a short email requesting to update the page. 
 
 
 ## 14 Dec 2026, 1:06pm
