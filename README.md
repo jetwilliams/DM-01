@@ -1,4 +1,4 @@
-# George: _An Open Source Street Photography Camera_
+# George: _An open street photography camera_
 
 Formerly DM-01.
 
