@@ -1,5 +1,13 @@
 # DM-01 log book
 
+## 15 Dec 2026, 9:31pm
+
+PCB design is practically ready to get the first 5x units manufactured. I also just threw out a tonne of test prints for the casing which makes me realise that prototyping with a 3D printer leads to lots of waste. I wish I could smelt down my prints, create new material, and feed it back into the printer. 
+
+This reminds me of a PDF I read titled [How to Make Almost Anything]([How to Make Almost Anything](https://cba.mit.edu/docs/papers/12.09.FA.pdf)) by Neil Gershenfeld who spoke about the future of fabrication where makers could reassemble components like lego pieces, before we eventually get to molecular level rearrangement in the near future. 
+
+Will save that thread for another day however. 
+
 ## 15 Dec 2026, 11:17am
 
 I was just getting a quote for some gear for a seperate project and was met with a list products with codes as names. This experience was really hard for me to differentiate what I was even looking at. Which made me realise DM-01 is a bad name for understanding what the product is. Codes like DM-01 are great for SKU numbers but terrible for human readability. 
