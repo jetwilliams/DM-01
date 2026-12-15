@@ -2,9 +2,11 @@
 
 Formerly DM-01.
 
-George is an open black-and-white street camera made in Sydney. Named after George Street, where its maker learned to shoot.
+George is an open black-and-white street camera. Named after George St, Sydney, where its maker was trained to take photos.
 
 Point, press, done. Every frame is saved as it's shot. Developing happens at home.
+
+No viewfinder, two buttons, vibration only, USB-C charging, pocketable, repairable, open firmware, 3D-printed case.
 
 Built in the open. Read the [log](LOG.md).
 
