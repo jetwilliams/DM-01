@@ -1,6 +1,6 @@
 # case/
 
-The printed tray, v0.7.20: the body of DM-01 V2.
+The printed tray, v0.7.20: the body of the V2 prototype.
 
 | File | |
 |---|---|

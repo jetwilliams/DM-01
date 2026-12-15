@@ -100,7 +100,7 @@ def open_display():
         if screen.device is None:
             print("  no display on I2C — running headless")
             return None
-        screen.message("DM-01", VERSION)
+        screen.message("George", "prototype " + VERSION)
         return screen
     except Exception as e:
         print(f"  no display ({e}) — running headless")
@@ -770,7 +770,7 @@ def main():
 
     # Which firmware this is, while the sensor starts. The first preview
     # frame replaces it, so it adds no wait.
-    screen.message("DM-01 V2")
+    screen.message("George", "prototype V2")
 
     cam = Picamera2(tuning=tuning())
     cam.configure(cam.create_still_configuration(

@@ -1,4 +1,4 @@
-# Bill of materials: DM-01 V2
+# Bill of materials: V2 prototype
 
 The camera as built on 8 December 2026 (tray v0.7.20). Prices are listed prices at the time of the build, shipping not included. US$ items converted at about 1.53. A dash means the price wasn't recorded.
 

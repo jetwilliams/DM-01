@@ -1,4 +1,4 @@
-# Software setup: DM-01 V2
+# Software setup: V2 prototype
 
 From a blank microSD card to a camera that shoots. You need the parts in [hardware/BOM.md](../hardware/BOM.md), assembled as in [hardware/WIRING.md](../hardware/WIRING.md), and a computer on the same Wi-Fi.
 

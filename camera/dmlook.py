@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DM-01 look engine — the development pipeline, in one place.
+"""George look engine — the development pipeline, in one place.
 
 Imported by both dmstream.py (the darkroom) and capture.py (the button). It
 lives in its own module for one reason: if the pipeline were written twice, the

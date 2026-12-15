@@ -2,7 +2,7 @@
 
 30 November 2026
 
-Before tuning how DM-01 develops a frame, measure the look it should aim for. Source: 284 black and white photographs from the archive, all keepers from about a year of shooting: 189 on a digital compact, 89 on film (lab scans), 6 unknown. Each photo's tone histogram was measured, then all 284 were averaged.
+Before tuning how George develops a frame, measure the look it should aim for. Source: 284 black and white photographs from the archive, all keepers from about a year of shooting: 189 on a digital compact, 89 on film (lab scans), 6 unknown. Each photo's tone histogram was measured, then all 284 were averaged.
 
 ![Mean histogram of 284 photographs](mean-histogram.png)
 
@@ -48,6 +48,6 @@ Every photo with its own histogram: [`tone-study.pdf`](tone-study.pdf) (small im
 
 ## Next
 
-1. Measure what DM-01 produces now, with the same script on a batch of its frames.
-2. Build a tone curve that moves DM-01's tones onto the median photo (histogram matching).
+1. Measure what George produces now, with the same script on a batch of its frames.
+2. Build a tone curve that moves George's tones onto the median photo (histogram matching).
 3. Each new version of the recipe gets its own before and after histograms here, so the progress shows.

@@ -1,4 +1,4 @@
-"""DM-01 tray v0 (23 Nov 2026, after the U-clip was dropped). Owner: "make the box".
+"""George tray v0 (23 Nov 2026, after the U-clip was dropped). Owner: "make the box".
 The stack lies battery-down in a flat tray. Low walls (battery height) hold it sideways, 2 short towers on the top
 wall carry ears that go under the 2 existing top Pi screws (screen side). The HQ cam screws straight onto the
 outside of the floor (pocket for its back parts + ribbon channel), so there are no posts and the whole thing prints

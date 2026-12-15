@@ -1,6 +1,6 @@
 # camera/
 
-What runs on DM-01, installed to `/opt/dm01`. Deploy with `scripts/deploy.sh`.
+What runs on George, installed to `/opt/dm01`. Deploy with `scripts/deploy.sh`.
 
 | File | What it does |
 |---|---|

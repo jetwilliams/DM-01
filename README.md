@@ -1,6 +1,8 @@
-# DM-01: Open Street Camera
+# George
 
-A black-and-white street camera. Named after Daido Moriyama.
+Formerly DM-01.
+
+George is an open black-and-white street camera made in Sydney. Named after George Street, where its maker learned to shoot.
 
 Point, press, done. Every frame is saved as it's shot. Developing happens at home.
 
@@ -13,7 +15,7 @@ Built in the open. Read the [log](LOG.md).
   </picture>
 </a>
 
-## V2
+## V2 prototype
 
 <img src="build/2026-12-07-tray-v0720-front.jpg" width="400">
 
@@ -49,6 +51,8 @@ Raspberry Pi 3 Model A+, Camera Module 3 (autofocus), PiSugar 3 Plus battery, Pi
 3. Put it together: [hardware/WIRING.md](hardware/WIRING.md)
 4. Set up the card and the software: [docs/SETUP.md](docs/SETUP.md) (card writer in [flash/](flash/))
 
+Inside the code the camera is still called dm01 (hostname, folders, services). That is on purpose: renaming them would break cameras already built.
+
 ## Folders
 
 | Folder | Contents |
@@ -62,13 +66,13 @@ Raspberry Pi 3 Model A+, Camera Module 3 (autofocus), PiSugar 3 Plus battery, Pi
 
 ## Certification
 
-DM-01 is certified open source hardware by the Open Source Hardware Association, UID AU000025 (11 December 2026). See the [listing](https://certification.oshwa.org/au000025.html).
+George is certified open source hardware by the Open Source Hardware Association, UID AU000025 (11 December 2026). See the [listing](https://certification.oshwa.org/au000025.html).
 
 The certification marks are in [docs/oshwa/](docs/oshwa/). OSHWA's KiCad symbol and footprints, for a future PCB, are in [hardware/oshwa-kicad/](hardware/oshwa-kicad/).
 
 ## Licence
 
-DM-01 is open hardware. Build it, change it, share it.
+George is open hardware. Build it, change it, share it.
 
 - Code (camera/, scripts/, flash/): GNU GPL v3.0, see LICENSE
 - Hardware (case/, hardware/): CERN-OHL-S v2, see LICENSE-HARDWARE

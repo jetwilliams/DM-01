@@ -254,7 +254,7 @@ def sharpness(arr, h, w):
 def test_pattern(screen):
     """Prove the screen before involving the camera. If this doesn't draw,
     nothing after it will, and you'd be debugging the wrong half."""
-    screen.message("DM-01", "focus meter", "screen ok")
+    screen.message("George", "focus meter", "screen ok")
     time.sleep(2)
     for i in range(41):
         v = i / 40
@@ -266,7 +266,7 @@ def test_pattern(screen):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="DM-01 focus meter")
+    ap = argparse.ArgumentParser(description="George focus meter")
     ap.add_argument("--driver", default="ssd1306", choices=("ssd1306", "sh1106"),
                     help="sh1106 if the image is shifted ~2px or wraps at the edge")
     ap.add_argument("--address", type=lambda s: int(s, 0), default=None)
@@ -290,7 +290,7 @@ def main():
     import numpy as np                                  # noqa: F401
     from picamera2 import Picamera2
 
-    screen.message("DM-01", "starting")
+    screen.message("George", "starting")
 
     cam = Picamera2()
     cam.configure(cam.create_video_configuration(

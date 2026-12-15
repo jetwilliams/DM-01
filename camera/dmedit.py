@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DM-01 recipe editor. Runs on the camera, used from a browser.
+"""George recipe editor. Runs on the camera, used from a browser.
 
 Pick a frame the camera has shot (its flat copy, the raw negative), move the
 sliders, and see it developed with the real pipeline (dmlook). Save the
@@ -182,7 +182,7 @@ def page():
     fjson = json.dumps(FILTERS)
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DM-01 Recipe</title><style>
+<title>George Recipe</title><style>
   :root {{ --w:#f2f2f2; --m:#8c8c8c; --e:#333; --d:#111; }}
   * {{ box-sizing:border-box; }}
   body {{ margin:0; background:#000; color:var(--w); height:100vh; display:flex; flex-direction:column;
@@ -221,7 +221,7 @@ def page():
             letter-spacing:.16em; display:flex; justify-content:space-between; }}
 </style></head><body>
 <header>
-  <div><span class="mark">DM-01</span><span class="sub">RECIPE</span></div>
+  <div><span class="mark">George</span><span class="sub">RECIPE</span></div>
   <div><button id="rot">ROTATE &#8635; 0&deg;</button> <button id="live">LIVE: OFF</button></div>
 </header>
 <main>
@@ -252,7 +252,7 @@ def page():
     <button class="wide" id="psave">SAVE AS PRESET</button>
   </aside>
 </main>
-<footer><span id="status">&nbsp;</span><span>DM-01</span></footer>
+<footer><span id="status">&nbsp;</span><span>George</span></footer>
 <script>
 const KEYS = {keys};
 const $ = id => document.getElementById(id);
@@ -493,7 +493,7 @@ class Server(ThreadingMixIn, server.HTTPServer):
 
 def main():
     dmlook.load()
-    print(f"DM-01 recipe editor: http://dm01.local:{PORT}/")
+    print(f"George recipe editor: http://dm01.local:{PORT}/")
     try:
         Server(("", PORT), Handler).serve_forever()
     finally:

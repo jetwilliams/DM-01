@@ -372,7 +372,7 @@ class Screen:
             img.paste(mark, ((CW - mark.width) // 2, (CH - mark.height) // 2))
         except OSError:
             d = ImageDraw.Draw(img)
-            d.text((CW // 2, CH // 2), "DM-01", font=self.osd, fill=WHITE, anchor="mm")
+            d.text((CW // 2, CH // 2), "George", font=self.osd, fill=WHITE, anchor="mm")
         self._push(img)
 
     def message(self, *lines):

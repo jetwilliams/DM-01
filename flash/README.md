@@ -1,4 +1,4 @@
-# DM-01 SD CARD PROGRAMMER
+# George SD card programmer
 
 Writes a Raspberry Pi OS card for `dm01` and provisions it headlessly, on the
 ThinkPad, in the panel's palette. Replaces Raspberry Pi Imager — same result,

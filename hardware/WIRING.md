@@ -1,4 +1,4 @@
-# Wiring: DM-01 V2
+# Wiring: V2 prototype
 
 No soldering. Everything plugs in.
 

@@ -4,6 +4,17 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## Rename — 15 Dec 2026
+
+```
+Renamed: DM-01 is now George
+
+Versions restart at George v1 (the custom-board camera); V1 and V2 are
+the DM-01 prototypes. Display names only; internal names unchanged.
+```
+
+---
+
 ## V2.8 — 8 Dec 2026
 
 ```

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DM-01 SD CARD PROGRAMMER — writes a Raspberry Pi OS card and provisions it
+"""George SD card programmer — writes a Raspberry Pi OS card and provisions it
 headlessly, on the ThinkPad, in the panel's own language.
 
 Replaces Raspberry Pi Imager. Same result: image written, then hostname, user,
@@ -132,16 +132,16 @@ class Screen:
     # ── chrome ────────────────────────────────────────────────────────────────
     def header(self, status="READY", pulse=True):
         dot = f"{G}●{X}" if pulse else f"{GD}○{X}"
-        left = f"  {G}{B}DM-01{X}   {M}SD CARD PROGRAMMER{X}"
+        left = f"  {G}{B}George{X}   {M}SD CARD PROGRAMMER{X}"
         right = f"{M}REV {W}{REV}{M}   {dot}{M} {status}  {W}{time.strftime('%H:%M')}{X}"
-        vis_l = 2 + 8 + 3 + 18
+        vis_l = 2 + 9 + 3 + 18
         vis_r = 4 + len(REV) + 3 + 2 + len(status) + 2 + 5
         gap = max(1, self.cols - vis_l - vis_r - 2)
         return at(2, 1) + left + " " * gap + right + at(3, 3) + E + "─" * (self.cols - 4) + X
 
     def plate(self):
         return (at(self.rows - 1, 3) + E + "─" * (self.cols - 6) + X
-                + at(self.rows, 3) + F + "DM-01 · SYDNEY" + X
+                + at(self.rows, 3) + F + "George · SYDNEY" + X
                 + at(self.rows, self.cols - 13) + F + time.strftime("%Y-%m-%d") + X)
 
     # ── the boot lockup ───────────────────────────────────────────────────────
@@ -502,7 +502,7 @@ def tq(s):
 
 def custom_toml(conf, pw_hash):
     lines = [
-        "# DM-01 — written by the SD card programmer. Applied on first boot,",
+        "# George — written by the SD card programmer. Applied on first boot,",
         "# then removed by the Pi itself.",
         "config_version = 1", "",
         "[system]", f'hostname = "{tq(conf["HOSTNAME"])}"', "",
@@ -619,7 +619,7 @@ def main():
     args = ap.parse_args()
 
     if sys.platform != "linux":
-        print("This runs on the DM-01 box, not here.")
+        print("This runs on the George box, not here.")
         sys.exit(1)
     if os.geteuid() != 0 and not args.dry_run:
         os.execvp("sudo", ["sudo", "-E", sys.executable] + sys.argv)
