@@ -1,4 +1,4 @@
-# George: LOG BOOK
+# GeorgeLOG
 
 ## 15 Dec 2026, 10:10pm
 
