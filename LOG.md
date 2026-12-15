@@ -1,5 +1,26 @@
 # DM-01 log book
 
+## 15 Dec 2026, 11:17am
+
+I was just getting a quote for some gear for a seperate project and was met with a list products with codes as names. This experience was really hard for me to differentiate what I was even looking at. Which made me realise DM-01 is a bad name for understanding what the product is. Codes like DM-01 are great for SKU numbers but terrible for human readability. 
+
+This is why I'm going to officially change the name of this camera to George. 
+
+The name is inspired by George St here in Sydney. 
+
+This is the place where I've spent hours training my eye to see as a street shooter.
+
+It's also a homage to the city where the camera was born.
+
+I'm unsure if I should attach a number or code after the name. I'm thinking something like George ST-1 looks great. However, it might still be falling into the same category as the DM-01. 
+
+The difference I believe though is the anchoring of _George_ at the beginning of the name. This gives the camera a personality and transforms it from a SKU into a piece of tangible hardware. 
+
+This is an important component of rooting the product into physical reality. 
+
+Even though this means I will have to update the OSHA naming and description it will be well worth the hassle of sending a short email requesting to update the page. 
+
+
 ## 14 Dec 2026, 1:06pm
 
 Here is the data collection I'm planning on doing during my captures moving forward.
