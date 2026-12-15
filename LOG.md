@@ -4,7 +4,7 @@
 
 PCB design is practically ready to get the first 5x units manufactured. I also just threw out a tonne of test prints for the casing which makes me realise that prototyping with a 3D printer leads to lots of waste. I wish I could smelt down my prints, create new material, and feed it back into the printer. 
 
-This reminds me of a PDF I read titled [How to Make Almost Anything]([How to Make Almost Anything](https://cba.mit.edu/docs/papers/12.09.FA.pdf)) by Neil Gershenfeld who spoke about the future of fabrication where makers could reassemble components like lego pieces, before we eventually get to molecular level rearrangement in the near future. 
+This reminds me of a PDF I read titled [How to Make Almost Anything]([How to Make Almost Anything](https://cba.mit.edu/docs/papers/12.09.FA.pdf) by Neil Gershenfeld who spoke about the future of fabrication where makers could reassemble components like lego pieces, before we eventually get to molecular level rearrangement in the near future. 
 
 Will save that thread for another day however. 
 
