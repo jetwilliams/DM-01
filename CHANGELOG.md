@@ -4,6 +4,19 @@ Each entry is written to be pasted as the commit message: the first line is the 
 
 ---
 
+## Photos named GEORGE — 18 Dec 2026
+
+```
+Photos are now named GEORGE_NNNN
+
+- New frames are GEORGE_NNNN_FLAT.jpg and their prints GEORGE_NNNN.jpg.
+  The running count carries on (first GEORGE frame: 1039).
+- Old DM_NNNN files on the card are still counted, developed and
+  editable, so nothing needs renaming and no number is reused.
+```
+
+---
+
 ## HQ camera — 15 Dec 2026
 
 ```

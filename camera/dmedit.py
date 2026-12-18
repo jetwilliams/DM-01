@@ -40,7 +40,7 @@ PRESETS = Path(dmlook.__file__).with_name("presets")
 PREVIEW = 4              # JPEG draft scale: 4056x3040 -> 1014x760, fast to decode
 CROP = (1200, 900)       # the 100% view
 LIVE_IDLE = 60.0
-NEG = re.compile(r"DM_\d{4,}_FLAT\.jpg$")
+NEG = re.compile(r"(?:DM|GEORGE)_\d{4,}_FLAT\.jpg$")
 NAME = re.compile(r"^[A-Za-z0-9 _-]{1,40}$")
 
 LOOK = dmlook.LOOK

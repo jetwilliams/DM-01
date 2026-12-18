@@ -206,7 +206,7 @@ PHOTOS = Path("/photos")
 ROLL = PHOTOS / "V2"
 
 # Since V2 the shutter writes the ungraded negative straight to the card as
-# FLAT/DM_NNNN_FLAT.jpg, and the black-and-white print DM_NNNN.jpg is made
+# FLAT/GEORGE_NNNN_FLAT.jpg, and the black-and-white print GEORGE_NNNN.jpg is made
 # later, on charge (owner, 29 Nov: shoot now, develop at home). The negative is
 # also the dataset copy, so framing matches the print pixel for pixel. The look
 # is still the camera's: prints are made by the same dmlook and look-imx708.json.
@@ -369,17 +369,23 @@ def frames_left():
 
 # --- frame numbers ------------------------------------------------------------
 
-# DM_NNNN, a running count rather than the date: the Pi has no RTC, so until
+# GEORGE_NNNN, a running count rather than the date: the Pi has no RTC, so until
 # NTP syncs the clock resumes from the last shutdown and dates in the street
 # can be wrong. The capture time still goes into EXIF and the journal.
 #
 # V1 made 338 frames, so V2 starts at 339. The count is kept on the card
 # (COUNTER) so it survives reboots and reflashes, but the files are the truth:
-# at start the next number is one past the highest DM_ anywhere on the card or
-# in scratch, so a lost or stale counter file can never cause an overwrite.
+# at start the next number is one past the highest DM_ or GEORGE_ anywhere on
+# the card or in scratch, so a lost or stale counter file can never cause an
+# overwrite.
+#
+# Files were DM_NNNN until 18 Dec 2026, then GEORGE_NNNN with the same running
+# count. Old DM_ files are still read everywhere: counted, developed, edited.
 FIRST_FRAME = 339
 COUNTER = PHOTOS / "DM01_COUNTER.txt"
-_DM = re.compile(r"DM_(\d{4,})")
+PREFIX = "GEORGE_"
+_OLD_PREFIX = "DM_"
+_DM = re.compile(r"(?:DM|GEORGE)_(\d{4,})")
 
 
 class Counter:
@@ -403,7 +409,8 @@ class Counter:
     def take(self):
         with self._lock:
             n = self._last + 1
-            while any((d / f"DM_{n:04d}{s}").exists() for d, s in
+            while any((d / f"{p}{n:04d}{s}").exists()
+                      for p in (PREFIX, _OLD_PREFIX) for d, s in
                       ((ROLL, ".jpg"), (FLAT, "_FLAT.jpg"), (SCRATCH, ".jpg"))):
                 n += 1
             self._last = n
@@ -444,8 +451,8 @@ def fsync_file(path):
 PISUGAR = ("127.0.0.1", 8423)
 SHOOT_HOLD = 30.0
 DONE_HOLD = 5.0
-_PRINT = re.compile(r"DM_(\d{4,})\.jpg$")
-_NEG = re.compile(r"DM_(\d{4,})_FLAT\.jpg$")
+_PRINT = re.compile(r"(?:DM|GEORGE)_(\d{4,})\.jpg$")
+_NEG = re.compile(r"(?:DM|GEORGE)_(\d{4,})_FLAT\.jpg$")
 
 dark = {"active": False, "pending": 0, "done": 0, "total": 0,
         "started": 0.0, "avg": 10.0, "finished_at": 0.0}
@@ -497,8 +504,8 @@ def develop_one(neg, status):
     print on the card is always a whole one. Stops if the cable comes out.
     True = made, False = unplugged, None = this negative failed."""
     n = _NEG.match(neg.name).group(1)
-    out = ROLL / f"DM_{n}.jpg"
-    tmp = ROLL / f"DM_{n}_tmp.jpg"
+    out = ROLL / f"{PREFIX}{n}.jpg"
+    tmp = ROLL / f"{PREFIX}{n}_tmp.jpg"
     dark["started"] = time.monotonic()
     child = subprocess.Popen(DEVELOP_CMD + [str(neg), str(tmp)],
                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -526,7 +533,7 @@ def develop_one(neg, status):
 
 
 def darkroom(status):
-    for tmp in ROLL.glob("DM_*_tmp.jpg"):      # a develop cut off last time
+    for tmp in [*ROLL.glob("DM_*_tmp.jpg"), *ROLL.glob("GEORGE_*_tmp.jpg")]:      # a develop cut off last time
         tmp.unlink(missing_ok=True)
     failed = set()       # a negative that won't develop isn't retried until restart
     while True:
@@ -561,8 +568,8 @@ def recover_scratch():
     FLAT/ so the darkroom picks them up. V1 names (IMG_*) get numbers."""
     try:
         for old in sorted(SCRATCH.glob("IMG_*.jpg")):
-            old.rename(SCRATCH / f"DM_{counter.take():04d}.jpg")
-        for raw in sorted(SCRATCH.glob("DM_*.jpg")):
+            old.rename(SCRATCH / f"{PREFIX}{counter.take():04d}.jpg")
+        for raw in sorted([*SCRATCH.glob("DM_*.jpg"), *SCRATCH.glob("GEORGE_*.jpg")]):
             shutil.move(str(raw), str(FLAT / f"{raw.stem}_FLAT.jpg"))
             print(f"  recovered {raw.name} from scratch")
     except OSError as e:
@@ -635,7 +642,7 @@ def _capture(cam, status, board):
     # for one blink, the way a mirror or shutter blacks out a real finder.
     say("", 0.15)
 
-    path = FLAT / f"DM_{counter.take():04d}_FLAT.jpg"
+    path = FLAT / f"{PREFIX}{counter.take():04d}_FLAT.jpg"
     stamp = taken.strftime("%Y:%m:%d %H:%M:%S")
     try:
         meta = request.get_metadata()
@@ -870,7 +877,7 @@ def main():
     threading.Thread(target=darkroom, args=(status,), daemon=True).start()
 
     print(f"\n  negatives -> {FLAT}/  prints -> {ROLL}/ on charge  "
-          f"(next DM_{counter._last + 1:04d}, {len(undeveloped())} undeveloped)")
+          f"(next {PREFIX}{counter._last + 1:04d}, {len(undeveloped())} undeveloped)")
     print(f"  {free_mb(PHOTOS)/1000:.1f}GB free")
     print(f"  look: {'mono' if recipe['mono'] else 'colour'}  "
           f"contrast {recipe['contrast']}  black {recipe['black']}  "
